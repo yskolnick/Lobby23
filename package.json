@@ -1,0 +1,31 @@
+{
+  "name": "jschmooze",
+  "version": "1.0.0",
+  "description": "Anonymous drop-in chat rooms, old-school AOL style",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yskolnick/lobby23.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/yskolnick/lobby23/issues"
+  },
+  "homepage": "https://github.com/yskolnick/lobby23#readme",
+  "dependencies": {
+    "express": "^5.2.1",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

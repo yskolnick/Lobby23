@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jschmooze</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="taskbar">
+    <div class="logo">J<span>schmooze</span></div>
+    <div class="me">
+      Signed on as <button id="screen-name" class="link" title="Change screen name">…</button>
+      <button id="sound-toggle" class="btn small" title="Door sounds">🔔 On</button>
+    </div>
+  </header>
+
+  <main class="desktop">
+    <section class="window rooms-window">
+      <div class="titlebar"><span>Chat Rooms</span><span class="dots">▫ ▫ ✕</span></div>
+      <div class="window-body">
+        <div class="room-actions">
+          <button id="random-room" class="btn">🎲 Random Room</button>
+          <button id="new-room" class="btn">＋ Create Room</button>
+        </div>
+        <ul id="room-list" class="room-list"></ul>
+      </div>
+    </section>
+
+    <section class="window chat-window">
+      <div class="titlebar"><span id="chat-title">Pick a room to start schmoozing</span><button id="leave-room" class="btn small" hidden>Leave</button></div>
+      <div class="window-body chat-body">
+        <div class="chat-main">
+          <div id="topic" class="topic">Rooms are anonymous. Nothing is saved — when you leave, it's gone.</div>
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <form id="composer" class="composer">
+            <input id="message-input" maxlength="300" autocomplete="off" placeholder="Join a room to chat…" disabled>
+            <button class="btn" id="send-btn" disabled>Send</button>
+          </form>
+        </div>
+        <aside class="people">
+          <div class="people-title">People Here: <span id="people-count">0</span></div>
+          <ul id="people-list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="room-dialog" class="window">
+    <form method="dialog" id="room-form">
+      <div class="titlebar"><span>Create a Room</span></div>
+      <div class="window-body form-body">
+        <label>Room name <input name="name" maxlength="40" required minlength="3"></label>
+        <label>Topic <input name="topic" maxlength="80" placeholder="What's this room about?"></label>
+        <p class="hint">Your room disappears when the last person leaves.</p>
+        <div class="form-actions">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn primary" value="create">Create</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

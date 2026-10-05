@@ -31,6 +31,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
 body {
   background: var(--desktop);
@@ -153,7 +154,38 @@ body {
   border: 2px solid; border-color: var(--chrome-dark) var(--chrome-light) var(--chrome-light) var(--chrome-dark);
 }
 .people li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.people li.me { font-weight: bold; color: var(--self); }
+.people li { cursor: pointer; padding: 1px 2px; }
+.people li:hover { background: rgba(16,132,208,.15); }
+.people li.me { font-weight: bold; color: var(--self); cursor: default; }
+.people li.ignored { text-decoration: line-through; color: var(--muted); }
+.people li.host::after { content: ' ★'; color: #d4a000; }
+.people-hint { margin: 0; }
+
+.menu {
+  position: fixed; z-index: 20; display: flex; flex-direction: column; min-width: 160px;
+  background: var(--chrome); border: 2px solid;
+  border-color: var(--chrome-light) var(--chrome-darker) var(--chrome-darker) var(--chrome-light);
+  box-shadow: 2px 2px 0 rgba(0,0,0,.35);
+}
+.menu button { font: inherit; color: var(--ink); background: none; border: none; text-align: left; padding: 5px 10px; cursor: pointer; }
+.menu button:hover { background: var(--title-a); color: #fff; }
+
+.im-window { position: fixed; right: 16px; bottom: 16px; width: 340px; height: 320px; z-index: 10; }
+.im-body { gap: 4px; }
+.im-tabs { display: flex; gap: 2px; flex-wrap: wrap; }
+.im-tabs button {
+  font: inherit; font-size: 12px; color: var(--ink); background: var(--chrome); cursor: pointer;
+  border: 2px solid; border-color: var(--chrome-light) var(--chrome-darker) var(--chrome-darker) var(--chrome-light);
+  padding: 1px 8px;
+}
+.im-tabs button.active { font-weight: bold; border-color: var(--chrome-darker) var(--chrome-light) var(--chrome-light) var(--chrome-darker); }
+.im-tabs button.unread::after { content: ' •'; color: var(--other); }
+.im-messages { min-height: 0; }
+.msg.theirs .who { color: var(--other); }
+
+@media (max-width: 760px) {
+  .im-window { left: 8px; right: 8px; bottom: 8px; width: auto; height: 45vh; }
+}
 
 dialog.window:not([open]) { display: none; }
 dialog.window { margin: auto; width: min(400px, calc(100vw - 32px)); }

@@ -7,7 +7,18 @@ Anonymous drop-in chat rooms, old-school AOL style.
 - **Come and go** — enter or leave any room whenever. "*** X has entered the room" notices and door sounds included.
 - **Make your own room** — it disappears when the last person leaves.
 - **Nothing is saved** — messages live only on screens of people in the room at the time.
+- **IMs** — click a name to send a private message, AOL style.
+- **Self-policing** — swear filter, one-click Ignore, Report (3 reports = kicked), room hosts can kick, repeat offenders get a 24-hour ban. Details in [docs/MODERATION.md](docs/MODERATION.md).
 - Rooms cap at 23 people (the classic AOL limit). Basic spam rate-limiting built in.
+- **Free, forever** — runs entirely on Cloudflare's free plan and sleeps when idle. No accounts, no database, no bills.
+
+To run it, see the setup guide.
+
+## Handing it off
+
+- [docs/SETUP.md](docs/SETUP.md) — set it up from zero in your own Cloudflare account (20 minutes, $0).
+- [docs/MODERATION.md](docs/MODERATION.md) — how troublemakers are handled and how to tune it.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the pieces fit, for whoever changes the code next.
 
 ## Run it
 

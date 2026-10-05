@@ -41,6 +41,7 @@
         <aside class="people">
           <div class="people-title">People Here: <span id="people-count">0</span></div>
           <ul id="people-list"></ul>
+          <p class="hint people-hint">Click a name to IM, ignore or report.</p>
         </aside>
       </div>
     </section>
@@ -60,6 +61,25 @@
       </div>
     </form>
   </dialog>
+
+  <div id="person-menu" class="menu" hidden>
+    <button data-action="im">💬 Send IM</button>
+    <button data-action="ignore">🙈 Ignore</button>
+    <button data-action="report">🚩 Report</button>
+    <button data-action="kick" hidden>👢 Kick from room</button>
+  </div>
+
+  <section id="im-window" class="window im-window" hidden>
+    <div class="titlebar"><span>Instant Messages</span><button id="im-close" class="btn small">✕</button></div>
+    <div class="window-body im-body">
+      <div id="im-tabs" class="im-tabs"></div>
+      <div id="im-messages" class="messages im-messages"></div>
+      <form id="im-composer" class="composer">
+        <input id="im-input" maxlength="300" autocomplete="off" placeholder="Type an IM…">
+        <button class="btn">Send</button>
+      </form>
+    </div>
+  </section>
 
   <div id="toast" class="toast" hidden></div>
 

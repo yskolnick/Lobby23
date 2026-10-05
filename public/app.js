@@ -3,7 +3,7 @@
   const socket = (() => {
     const listeners = {};
     const pending = new Map();
-    let ws, nextId = 1, backoff = 500;
+    let ws, nextId = 1, backoff = 500, stopped = false;
     const fire = (type, payload) => (listeners[type] || []).forEach((fn) => fn(payload));
     function open() {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -17,6 +17,7 @@
       ws.onclose = () => {
         pending.clear();
         fire('disconnect');
+        if (stopped) return;
         setTimeout(open, backoff);
         backoff = Math.min(backoff * 2, 10000);
       };
@@ -24,6 +25,7 @@
     open();
     return {
       on(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+      stop() { stopped = true; try { ws.close(); } catch {} },
       emit(type, data, ack) {
         if (typeof data === 'function') { ack = data; data = {}; }
         if (!ws || ws.readyState !== WebSocket.OPEN) { if (ack) ack({ ok: false, error: 'Not connected yet.' }); return; }
@@ -35,7 +37,7 @@
   })();
   const $ = (id) => document.getElementById(id);
 
-  const state = { me: '', roomId: null, rooms: [], sound: true };
+  const state = { me: '', roomId: null, rooms: [], sound: true, host: false, ignored: new Set(), ims: new Map(), imWith: null, menuFor: null };
   try { state.sound = localStorage.getItem('jschmooze-sound') !== 'off'; } catch {}
 
   const el = {
@@ -45,6 +47,9 @@
     messages: $('messages'), composer: $('composer'), input: $('message-input'), send: $('send-btn'),
     peopleCount: $('people-count'), peopleList: $('people-list'),
     dialog: $('room-dialog'), roomForm: $('room-form'), toast: $('toast'),
+    menu: $('person-menu'),
+    imWindow: $('im-window'), imClose: $('im-close'), imTabs: $('im-tabs'), imMessages: $('im-messages'),
+    imComposer: $('im-composer'), imInput: $('im-input'),
   };
 
   // --- door sounds (synthesized, no audio files needed) ---
@@ -82,17 +87,18 @@
 
   const timeOf = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-  function addLine(build) {
-    const nearBottom = el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight < 40;
+  function addLine(build, box = el.messages) {
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     const div = document.createElement('div');
     div.className = 'msg';
     build(div);
-    el.messages.appendChild(div);
-    while (el.messages.childElementCount > 500) el.messages.firstElementChild.remove();
-    if (nearBottom) el.messages.scrollTop = el.messages.scrollHeight;
+    box.appendChild(div);
+    while (box.childElementCount > 500) box.firstElementChild.remove();
+    if (nearBottom) box.scrollTop = box.scrollHeight;
   }
 
   function addMessage({ from, text, ts }) {
+    if (state.ignored.has(from.toLowerCase())) return;
     addLine((div) => {
       if (from === state.me) div.classList.add('mine');
       const time = document.createElement('span');
@@ -139,8 +145,9 @@
     }));
   }
 
-  function enterRoom(room) {
+  function enterRoom(room, host) {
     state.roomId = room.id;
+    state.host = !!host;
     el.messages.replaceChildren();
     el.chatTitle.textContent = room.name;
     el.topic.textContent = `Topic: ${room.topic}`;
@@ -154,6 +161,7 @@
 
   function exitRoom() {
     state.roomId = null;
+    state.host = false;
     el.messages.replaceChildren();
     el.chatTitle.textContent = 'Pick a room to start schmoozing';
     el.topic.textContent = "Rooms are anonymous. Nothing is saved — when you leave, it's gone.";
@@ -168,7 +176,7 @@
 
   function handleJoin(res) {
     if (!res.ok) return toast(res.error);
-    if (res.room.id !== state.roomId) enterRoom(res.room);
+    if (res.room.id !== state.roomId) enterRoom(res.room, res.host);
   }
 
   function join(roomId) {
@@ -194,11 +202,135 @@
       const li = document.createElement('li');
       li.textContent = m;
       if (m === state.me) li.classList.add('me');
+      else {
+        if (state.ignored.has(m.toLowerCase())) li.classList.add('ignored');
+        li.addEventListener('click', (e) => openMenu(m, e));
+      }
       return li;
     }));
   });
 
+  socket.on('kicked', ({ roomName, reason, cooldownMinutes }) => {
+    exitRoom();
+    toast(`You were kicked from ${roomName} (${reason}). You can come back in ${cooldownMinutes} minutes.`);
+  });
+  socket.on('banned', ({ until }) => {
+    state.banned = true;
+    exitRoom();
+    el.chatTitle.textContent = 'Signed off';
+    el.topic.textContent = `You've been banned from Jschmooze until ${new Date(until).toLocaleString()}.`;
+    socket.stop();
+  });
+  socket.on('error', ({ text }) => toast(text));
+
+  // --- IMs ---
+  function imThread(name) {
+    const key = name.toLowerCase();
+    if (!state.ims.has(key)) state.ims.set(key, { name, lines: [], unread: 0 });
+    return state.ims.get(key);
+  }
+
+  function renderIms() {
+    const threads = [...state.ims.values()];
+    el.imWindow.hidden = threads.length === 0;
+    if (!threads.length) return;
+    if (!state.imWith || !state.ims.has(state.imWith)) state.imWith = threads[0].name.toLowerCase();
+    el.imTabs.replaceChildren(...threads.map((t) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t.name;
+      if (t.name.toLowerCase() === state.imWith) b.classList.add('active');
+      if (t.unread) b.classList.add('unread');
+      b.addEventListener('click', () => { state.imWith = t.name.toLowerCase(); t.unread = 0; renderIms(); el.imInput.focus(); });
+      return b;
+    }));
+    const active = state.ims.get(state.imWith);
+    active.unread = 0;
+    el.imMessages.replaceChildren();
+    for (const line of active.lines) {
+      addLine((div) => {
+        if (line.system) { div.classList.add('system'); div.textContent = `*** ${line.text}`; return; }
+        div.classList.add(line.from === state.me ? 'mine' : 'theirs');
+        const time = document.createElement('span'); time.className = 'time'; time.textContent = timeOf(line.ts);
+        const who = document.createElement('span'); who.className = 'who'; who.textContent = `${line.from}: `;
+        div.append(time, who, document.createTextNode(line.text));
+      }, el.imMessages);
+    }
+    el.imInput.placeholder = `IM ${active.name}…`;
+  }
+
+  function openIm(name) {
+    const t = imThread(name);
+    state.imWith = name.toLowerCase();
+    t.unread = 0;
+    renderIms();
+    el.imInput.focus();
+  }
+
+  socket.on('im', ({ from, to, text, ts }) => {
+    const other = from === state.me ? to : from;
+    if (from !== state.me && state.ignored.has(from.toLowerCase())) return;
+    const t = imThread(other);
+    t.lines.push({ from, text, ts });
+    if (t.lines.length > 200) t.lines.shift();
+    if (other.toLowerCase() !== state.imWith || el.imWindow.hidden) t.unread++;
+    if (from !== state.me) door(true);
+    renderIms();
+  });
+
+  el.imComposer.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = el.imInput.value.trim();
+    const t = state.ims.get(state.imWith);
+    if (!text || !t) return;
+    socket.emit('im', { to: t.name, text }, (res) => {
+      if (res.ok) el.imInput.value = '';
+      else { t.lines.push({ system: true, text: res.error }); renderIms(); }
+    });
+  });
+  el.imClose.addEventListener('click', () => { state.ims.clear(); state.imWith = null; renderIms(); });
+
+  // --- person menu (IM / ignore / report / kick) ---
+  function openMenu(name, event) {
+    state.menuFor = name;
+    const ignored = state.ignored.has(name.toLowerCase());
+    el.menu.querySelector('[data-action="ignore"]').textContent = ignored ? '🙉 Un-ignore' : '🙈 Ignore';
+    el.menu.querySelector('[data-action="kick"]').hidden = !state.host;
+    el.menu.hidden = false;
+    const x = Math.min(event.clientX, window.innerWidth - el.menu.offsetWidth - 8);
+    const y = Math.min(event.clientY, window.innerHeight - el.menu.offsetHeight - 8);
+    el.menu.style.left = `${x}px`;
+    el.menu.style.top = `${y}px`;
+    event.stopPropagation();
+  }
+  document.addEventListener('click', () => { el.menu.hidden = true; });
+  el.menu.addEventListener('click', (e) => {
+    const action = e.target.dataset.action;
+    const name = state.menuFor;
+    el.menu.hidden = true;
+    if (!action || !name) return;
+    if (action === 'im') openIm(name);
+    if (action === 'ignore') {
+      const key = name.toLowerCase();
+      if (state.ignored.has(key)) { state.ignored.delete(key); toast(`You'll see ${name} again.`); }
+      else { state.ignored.add(key); toast(`Ignoring ${name}. Their messages and IMs are hidden for you.`); }
+      el.peopleList.querySelectorAll('li').forEach((li) => li.classList.toggle('ignored', state.ignored.has(li.textContent.toLowerCase())));
+    }
+    if (action === 'report') {
+      if (!confirm(`Report ${name} for being a jerk? If enough people in the room agree, they get kicked.`)) return;
+      socket.emit('report', { name }, (res) => {
+        if (!res.ok) return toast(res.error);
+        toast(res.kicked ? `${name} has been kicked.` : `Reported. ${res.reports} of ${res.needed} reports needed to kick.`);
+      });
+    }
+    if (action === 'kick') {
+      if (!confirm(`Kick ${name} from your room?`)) return;
+      socket.emit('kick', { name }, (res) => { if (!res.ok) toast(res.error); });
+    }
+  });
+
   socket.on('disconnect', () => {
+    if (state.banned) return;
     if (state.roomId) addSystem('Connection lost. Reconnecting…');
     exitRoom();
   });

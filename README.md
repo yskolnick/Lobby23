@@ -13,8 +13,9 @@ Anonymous drop-in chat rooms, old-school AOL style.
 
 ```bash
 npm install
-npm start        # http://localhost:3000
+npm start        # local dev server at http://localhost:8787
 npm test
+npm run deploy   # publish to Cloudflare Workers (needs CLOUDFLARE_API_TOKEN)
 ```
 
-Built with Node.js, Express and Socket.IO. All state is in memory, so restarting the server clears everything.
+Runs on Cloudflare Workers: a single Durable Object holds every room and WebSocket connection in memory, and the page is served as static assets. Nothing is written to storage, so a redeploy clears all rooms.

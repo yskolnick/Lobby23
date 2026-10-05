@@ -1,5 +1,38 @@
 (() => {
-  const socket = io();
+  // Tiny Socket.IO-ish wrapper over a plain WebSocket: emit(type, data, ack) / on(type, fn).
+  const socket = (() => {
+    const listeners = {};
+    const pending = new Map();
+    let ws, nextId = 1, backoff = 500;
+    const fire = (type, payload) => (listeners[type] || []).forEach((fn) => fn(payload));
+    function open() {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws.onopen = () => { backoff = 500; fire('connect'); };
+      ws.onmessage = (e) => {
+        let msg; try { msg = JSON.parse(e.data); } catch { return; }
+        if (msg.type === 'ack') { const cb = pending.get(msg.id); pending.delete(msg.id); if (cb) cb(msg); }
+        else fire(msg.type, msg);
+      };
+      ws.onclose = () => {
+        pending.clear();
+        fire('disconnect');
+        setTimeout(open, backoff);
+        backoff = Math.min(backoff * 2, 10000);
+      };
+    }
+    open();
+    return {
+      on(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+      emit(type, data, ack) {
+        if (typeof data === 'function') { ack = data; data = {}; }
+        if (!ws || ws.readyState !== WebSocket.OPEN) { if (ack) ack({ ok: false, error: 'Not connected yet.' }); return; }
+        const id = nextId++;
+        if (ack) pending.set(id, ack);
+        ws.send(JSON.stringify({ id, type, ...data }));
+      },
+    };
+  })();
   const $ = (id) => document.getElementById(id);
 
   const state = { me: '', roomId: null, rooms: [], sound: true };
@@ -140,12 +173,12 @@
 
   function join(roomId) {
     if (roomId === state.roomId) return;
-    socket.emit('join', roomId, handleJoin);
+    socket.emit('join', { roomId }, handleJoin);
   }
 
   // --- socket events ---
   socket.on('welcome', ({ name }) => { state.me = name; el.name.textContent = name; });
-  socket.on('rooms', (rooms) => { state.rooms = rooms; renderRooms(); });
+  socket.on('rooms', ({ rooms }) => { state.rooms = rooms; renderRooms(); });
 
   socket.on('message', (msg) => { if (msg.roomId === state.roomId) addMessage(msg); });
   socket.on('system', ({ roomId, text }) => {
@@ -175,7 +208,7 @@
     e.preventDefault();
     const text = el.input.value.trim();
     if (!text) return;
-    socket.emit('message', text, (res) => {
+    socket.emit('message', { text }, (res) => {
       if (res.ok) el.input.value = '';
       else toast(res.error);
     });
@@ -194,7 +227,7 @@
   el.name.addEventListener('click', () => {
     const name = prompt('Pick a new screen name (3-16 letters, numbers or _):', state.me);
     if (!name || name === state.me) return;
-    socket.emit('setName', name, (res) => {
+    socket.emit('setName', { name }, (res) => {
       if (!res.ok) return toast(res.error);
       state.me = res.name;
       el.name.textContent = res.name;

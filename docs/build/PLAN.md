@@ -4,7 +4,7 @@
 
 **What gets built.** Lobby23 grows from an anonymous chat into a kit for a small community site: accounts, owner tools, buddy lists, message boards and profiles, in seven stages. Each stage ends with a pull request you merge.
 
-**How it runs.** One Cloudflare Worker and one Durable Object holding all data, on the free plan. Pages stay plain HTML, CSS and JavaScript with no build step. A sample small site (50 active members, 5,000 chat lines and 100 board posts a day) uses about 14% of the tightest daily limit, rows written (reading pages writes nothing).
+**How it runs.** One Cloudflare Worker and one Durable Object holding all data, on the free plan. Pages stay plain HTML, CSS and JavaScript with no build step. A sample small site (50 active members, 5,000 chat lines and 100 board posts a day) uses about 14% of rows written, the tightest daily limit we control (reading pages writes nothing). Awake time for the one object can reach 85% of its limit on a busy day, which is why there is only one object.
 
 **Sign-in (your ruling).** We write no sign-in protocol code. Each site owner picks a provider: Google, Kinde, Logto, or any standard OpenID Connect provider. One reviewed library, `openid-client`, does the checking. Lobby23 sends no email. After sign-in we issue our own 30-day session.
 
@@ -26,7 +26,7 @@ Totals: 104–164 runs, 21–42 million tokens. No measured baseline yet; any fi
 
 **What changed from your prompt** (full list in section 9): chat is now held briefly; sign-in is by provider, with no passwords, no emailed links and no passkeys of ours; no network addresses stored, so no address bans; reports about names start in stage 2; chat hold capped at 2 hours, not 24.
 
-**Decisions only you can make** (section 12): (1) no passkeys of ours in 1.0; (2) which provider you will register for the stage 2 test deploy; (3) a second real deploy in stage 7; (4) what may outlive a deleted account; (5) a 30-day owner list for removing people at the provider; (6) hold capped at 2 hours; (7) no moving of accounts when an owner changes provider, because the only way to do it trusts the new provider's word about emails; (8) the owner role is claimed with a one-time setup code, not an email.
+**Decisions only you can make** (section 12): (1) no passkeys of ours in 1.0; (2) which provider you will register for the stage 2 test deploy; (3) a second real deploy in stage 7; (4) what may outlive a deleted account; (5) a 30-day owner list for removing people at the provider; (6) hold capped at 2 hours; (7) no moving of accounts when an owner changes provider, because doing it without the old provider's help trusts the new provider's word about emails; (8) the owner role is claimed with a one-time setup code, not an email.
 
 **Biggest risks.** Nothing has run on a real Cloudflare account or a real provider yet. Kinde and Logto presets stay "untested" until someone signs in through them on a deployed site.
 
@@ -281,7 +281,7 @@ Each is something only the owner can decide. Recommendation and cost are given.
 4. **May these outlive a deleted account?** (a) Text already copied into a report: until the report lapses, at most 90 days open plus 90 closed. (b) A suspended person's ID and email fingerprints: until 90 days after the suspension ends, and **for as long as the site runs if the suspension has no end date and is never lifted**. (c) A former moderator's or owner's screen name on the activity log of their own actions: at most 180 days; nowhere else. (DATA.md leftovers 2 to 4.) Recommended: yes to all three. Cost of no: deleting an account wipes evidence, undoes a suspension, and leaves log lines with no name.
 5. **An owner's "remove at the provider" list**, holding a deleted member's provider ID for up to 30 days (leftover 5)? Recommended: yes. Cost of no: the person's record stays at Kinde or Logto unless they ask the owner themselves.
 6. **Cap chat hold at 2 hours** instead of 24? Recommended: yes. Cost: no evidence for reports made later than that; benefit: far less private text on hand and smaller sums.
-7. **No moving of accounts when an owner changes provider, in 1.0?** The only way to move them without the old provider's help is to match emails. That trusts the new provider's word, and some providers show an email as verified when the person no longer controls it (Google does this for addresses outside Gmail and Workspace). Anyone the new provider wrongly vouched for could take over a member's account, or the owner's. Recommended: agree, no move. Cost: after a provider change every member starts a new account with a new screen name (old names free up 30 days after the owner removes the old accounts).
+7. **No moving of accounts when an owner changes provider, in 1.0?** The only way to move them without the old provider's help is to match emails. That trusts the new provider's word, and some providers may show an email as verified when the person no longer controls it (Google may do this for addresses outside Gmail and Workspace; we have not tested it). Anyone the new provider wrongly vouched for could take over a member's account, or the owner's. Recommended: agree, no move. Cost: after a provider change every member starts a new account with a new screen name (old names free up 30 days after the owner removes the old accounts).
 8. **The owner role is claimed with a one-time setup code**, a long random secret you save in Cloudflare, instead of naming your email? Recommended: yes, for the same reason as question 7. Cost: one more setup step, and anyone you show the unused code to could take the site.
 
 One thing to know, not a question: Google cannot be made to ask for a password again, so on a Google site someone at a member's unlocked browser could delete that member's account. Kinde and Logto may be able to prevent this; we find out at the test deploy.
@@ -304,3 +304,13 @@ Each was raised in the second spec check and is settled by the spec named, not h
 | Reporting after leaving a room: only while still connected. Confirm that is acceptable or store visits | 111 | 3 |
 | Owner guide: a report about the only owner cannot be handled on the site | 123 | 3 |
 | Read a real Cloudflare log to confirm no addresses are kept | 2 (first check) | 2 test deploy |
+
+Added by the third spec check (`reviews/phase-b-spec-check-2.md`, "Third check"), all for the stage 2 spec unless marked:
+
+- 126: after a recovery claim with a new setup code, say whether and how the old owner account loses the owner role.
+- 127: a database restore can forget that a setup code was used; say what the owner must do after a restore.
+- 128: the owner claim is one transaction, with a two-claimers test and a "code wrong or already used" notice.
+- 129: the five-tries cap cannot cover the join form as written; restate the limit.
+- 130: the last-1,000-rows reserve for deletion jobs is too small at a 2-hour hold; recompute (stage 3).
+- 131: the 17% bound on the rows-read estimate fails at the lowest setting; recompute (stage 1).
+- 132: the settings key table in decision 0006 needs "from stage 2" on the sign-in keys (stage 1).

@@ -165,3 +165,58 @@ No live design text still relies on Resend, emailed links, passkeys of ours or p
 - Whether Google still shows an old non-Google address as verified (101). Reasoned from Google's own caution, not tried.
 - How Kinde and Logto treat a request to sign in again.
 - LOOK.md, again out of scope.
+
+## Third check
+
+Date: 2026-12-28. Checked by reading the revised documents, not the responses alone. Nothing was run in this round. "Measured" here means read in the text or worked out from its numbers; "inferred" means reasoned.
+
+**Result: no serious finding is open, and no new serious one was found.**
+
+| Finding | State | Where confirmed |
+| --- | --- | --- |
+| 101 owner and accounts by email | **Closed** | 0002, 0006, 0010, DATA.md `members`, THREATS 1.4, 1.5, 1.6, 1.12, 4.4. No live text mentions `OWNER_EMAIL` or `moveFrom` except to say they were replaced |
+| 102 stage 1 site refuses chat | **Closed** | 0006 "depends on the stage of the code"; PLAN 1.3 and 2.2; a test for each side |
+| 4 meter | **Closed** | 0011 rule 4: a save starts no new timer; a crash loses at most 200 rows' worth of write counts; reads low by at most 864,000 (17.3% of 5 million) |
+| 9 owner by email | **Closed** | As 101 |
+| 14 leftovers told honestly | **Closed** | DATA.md leftovers 2 to 4 and README wording, PLAN question 4: the same times in each |
+| 103 deletion proof | **Closed in design** | 0002, 0004, THREATS 1.7. The Google gap is stated to the owner. Whether Kinde and Logto honour `max_age` is unknown until tried |
+| 105 | **Closed** | 0011, THREATS 5.3 and 5.6, PLAN 3 (3,380) |
+| 107 | **Closed** | 0002, 0004, THREATS 2.1 |
+| 109 | **Closed in outline** | 0002, 0009, PLAN 2.2 and 2.6. The mechanism is settled first in stage 2 |
+| 110 | **Closed** | 0011, DATA.md, THREATS 5.8 agree |
+
+### The setup code, attacked
+
+| Attack | Result |
+| --- | --- |
+| Guessing | Not practical if the code is random. Only its length can be checked, so the guide's command matters (inferred) |
+| Reuse | Refused: every used code's SHA-256 is kept for good (DATA.md). See 127 for one exception |
+| Leaked before first use | The finder can take the site. Stated in question 8 and THREATS 1.12. The real owner wins it back with a new code. See 126 |
+| Owner loses their provider account | Covered by a new code and a new account. See 126 |
+| Two claimers at once | Only one can win if checking, marking used and granting the role are one transaction. The text does not say so. See 128 |
+
+### New findings, none serious
+
+| # | Weight | Finding | Suggested fix | Label |
+| --- | --- | --- | --- | --- |
+| 126 | Moderate | After a recovery claim, the old or rogue owner account is still an owner. 0010 has no "remove another owner's role", and does not say whether an owner may remove another owner's account | State that an owner may remove another owner, not the last one. The guide's recovery steps should end with it | measured |
+| 127 | Minor | Restoring the database to an earlier time (Cloudflare's 30-day recovery) can forget that a code was used, so the old code works again | Guide: set a new code after any restore, and claim with it or keep it secret | inferred |
+| 128 | Minor | The claim is not said to be one transaction; the `notice.html` table has no "setup code wrong or already used" case; there is no two-claimers test | Add all three in the stage 2 spec | measured |
+| 129 | Minor | "Five wrong tries a day per account" cannot apply on the join form, where there is no account yet. Counting a wrong try also writes a row, against "a refused request writes nothing" | Say the cap covers the account page only and name the exception | measured |
+| 130 | Minor | The "last 1,000 rows" level is smaller than the held-chat backlog at the 2-hour hold (up to 1,440 rows), so erasing could run out of room. At the default 15 minutes the backlog is about 180 and fits | Make the level 1,000 plus the held-chat rows waiting | measured numbers, inferred effect |
+| 131 | Minor | The 17% bound on uncounted reads is for the 5 million default. At the lowest allowed setting, 1,000,000, the same 864,000 is 86% | Say so beside the setting | measured |
+| 132 | Minor | 0006's key table says an empty `address` or `contact` is "allowed on localhost only"; stage 1 allows it when deployed | Add "from stage 2" | measured |
+
+### The one-page plan
+
+Its eight decisions match the eight questions, and its 14% matches section 3 (13,538 rows). Three sentences (two here, one in question 7) need a small correction before the owner reads them:
+
+- **133 (wording).** It calls rows written "the tightest daily limit". Section 3 shows object requests at up to 23% and awake time at up to 85%. Section 3 says "the tightest limit *we control*". The page should add that awake time can reach 85% but cannot go over with one object.
+- **134 (wording).** Decision 7 says matching emails is "the only way" to move accounts. Section 12 says "the only way without the old provider's help", and a safer way is parked. Use the longer wording.
+- **135 (wording, question 7 itself).** It states as fact that Google shows an email as verified when the person no longer controls it. Nobody has tried this; it is reasoned from Google's own caution about addresses outside Gmail and Workspace. Say "may".
+
+### Verdict
+
+Ready to show at Gate 2 once 133, 134 and 135 are corrected (wording only). 126 to 132 can go to the stage specs.
+
+Not checked: anything on a real Cloudflare account or provider; the parts of the documents outside the findings named above; LOOK.md.

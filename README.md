@@ -30,3 +30,11 @@ npm run deploy   # publish to Cloudflare Workers (needs CLOUDFLARE_API_TOKEN)
 ```
 
 Runs on Cloudflare Workers: a single Durable Object holds every room and WebSocket connection in memory, and the page is served as static assets. Nothing is written to storage, so a redeploy clears all rooms.
+
+## License and responsibility
+
+Lobby23 is free to use, change and share under the [MIT License](LICENSE).
+
+It comes as is, with no warranty that it works or suits your purpose. The authors are not liable for how it is used or for what happens on sites that run it.
+
+If you run a copy, it is your site. You are responsible for its members, its content, its moderation and the laws that apply to it.

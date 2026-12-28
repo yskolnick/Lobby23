@@ -1,5 +1,9 @@
 # Setting up Lobby23 from scratch
 
+> The copy you set up is your site. You are responsible for its members, content,
+> moderation and the laws that apply to it. The software comes with no warranty;
+> see [LICENSE](../LICENSE).
+
 This is everything needed to run your own copy. Budget: **$0**. It runs on
 Cloudflare's free plan and nothing here requires a credit card.
 

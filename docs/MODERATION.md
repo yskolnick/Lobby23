@@ -45,8 +45,9 @@ leave and it disappears when it empties.
 
 Three kicks within 24 hours, from any rooms, bans that network address from
 the whole site for 24 hours. Their connection is dropped and they see
-"You've been banned until ...". Nothing is stored about them beyond that
-address and the expiry time, and it's gone after 24 hours.
+"You've been banned until ...". The site stores their network
+address with the times of the kicks and the ban. The ban stops working after
+24 hours, and the record is removed the next time a moderation record is saved.
 
 ## 6. Speed limits
 

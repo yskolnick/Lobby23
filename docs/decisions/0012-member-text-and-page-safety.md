@@ -1,6 +1,6 @@
 # 0012 Text from members, and page safety headers
 
-Status: proposed for Gate 2. Date: 2026-12-28.
+Status: proposed for Gate 2. Date: 2026-12-28 (revised after the spec check).
 
 ## Context
 
@@ -34,9 +34,14 @@ Option 1, with personal pages built from picks.
 - `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` switching off camera, microphone and location.
 
-So there are no inline scripts, no inline styles and no scripts from other sites. Sign in with Google is a plain link to Google and back (0002), so it needs no exception. Worker replies are JSON with `Content-Type: application/json` and `Cache-Control: no-store`.
+So there are no inline scripts, no inline styles and no scripts from other sites. Sign-in is a visit to the provider and back (0002), so it needs no exception. The whole policy must fit one line of at most 2,000 characters (`research/cloudflare-facts-2.md` section 3).
 
-**Logs.** Server logs never contain message text, email addresses, tokens or cookies. A test greps the server code for logging calls outside `src/lib/log.js`, which accepts only fixed words and counts.
+The `_headers` file does **not** apply to replies the Worker makes itself (measured). So `src/http/` sets `Content-Type: application/json`, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer` on every Worker reply, and a test checks both kinds of reply.
+
+**Logs.** Two kinds exist and both matter.
+
+- *Our own log lines:* fixed words and counts only, never message text, emails, tokens or cookies. A test greps the server code for logging outside `src/lib/log.js`.
+- *Cloudflare's invocation logs:* today `wrangler.jsonc` has `observability` on, and Cloudflare then logs every request with its headers, which can include the visitor's network address, for up to 7 days (`research/cloudflare-limits.md` section 1; the spec check read the same in the docs). **Stage 1 turns invocation logs off** (`"observability": { "enabled": true, "logs": { "invocation_logs": false } }`), keeping only our own lines. The throwaway Worker for the stage 2 test deploy turns them on, because that is where `CPU time` is read, and is deleted afterwards. The setup guide tells owners that turning them on means network addresses are kept for 7 days and the README text must then be changed.
 
 ## Consequences
 
@@ -46,7 +51,8 @@ So there are no inline scripts, no inline styles and no scripts from other sites
 
 ## Not confirmed
 
-That a `_headers` file in the assets folder is applied to static files on this plan and to `wrangler dev` was not in our research. Stage 1 confirms with a test that fetches a page and reads the header. If it does not work, the fallback is a `<meta http-equiv>` policy in each page (which cannot carry `frame-ancestors`) and the lead tells the owner.
+- `_headers` on static pages was measured locally (`cloudflare-facts-2.md` section 3); on a deployed site it is checked at the stage 2 test deploy.
+- That the `invocation_logs` switch is spelled as above and really keeps addresses out of logs: a scout confirms the spelling before the stage 1 spec, and the test deploy looks at a real log.
 
 ## Revisit when
 

@@ -1,61 +1,47 @@
-# 0003 Who writes the sign-in code
+# 0003 Which code checks a sign-in
 
-Status: **decided: our own code on Web Crypto. To be shown to the owner at Gate 2.** Date: 2026-12-28.
+Status: **decided: `openid-client`, by the owner's ruling of 2026-12-28.** This record keeps the history, because two earlier answers were tried and dropped the same day.
 
 ## Context
 
-Gate 1 decision 1a: try Better Auth (an MIT library we would run inside our own Worker) for emailed links, Google and passkeys. Use it if it fits the free plan and the few-dependencies rule. If not, write our own and show the owner why. The trial ran on 2026-12-28; the full report is `docs/build/research/better-auth-trial.md`. Everything marked measured below was measured there, locally, not on Cloudflare.
+Gate 1 decision 1a asked for a trial of Better Auth, with "write our own on Web Crypto" as the fallback. The trial failed, the fallback was proposed, and the owner rejected it: Lobby23 must not hand-write sign-in protocol code.
 
-## Options
+## Options, in the order they were tried
 
-1. **Better Auth** 1.7.32 with its emailed-link and passkey parts and Google.
-2. **Our own module** on Web Crypto.
-3. A passkey-only library (`@passwordless-id/webauthn`, MIT, no dependencies) with our own sessions and links. Kept as a fallback if our passkey checker fails security review twice.
-
-## What the trial found
-
-| Must be true | Better Auth | Our scratch code |
-| --- | --- | --- |
-| Links, passkeys work end to end locally | Yes (measured). Google was set up but no sign-in was completed | Links and passkeys yes (measured). No Google yet |
-| Data in the one object's SQLite (0001) | Yes, through a 28-line driver we wrote; no built-in support; multi-step writes not in one transaction (measured, inferred) | Yes |
-| **Session tokens stored only as hashes** (build rules section 7) | **No.** Stored readable, no setting to change it. A wrapper that hashed them made "sign out that device" report success while the device stayed signed in (measured) | Yes (measured) |
-| Processor time per request, against a 10 ms limit | 2 to 7.6 ms; passkey check about 7 ms; 8 ms more on first request after sleep (measured) | 0.8 to 2.8 ms (measured) |
-| Rows written: new member by link / returning / passkey sign-in | 8 / 5 / 9 (measured) | 5 / 3 / 5 (measured) |
-| Packages added, shipped size | 47 packages, about 2.5 MiB (measured) | 0 packages, about 10 KiB (measured) |
-| Cookie | HttpOnly, Secure, SameSite=Lax, `__Secure-` prefix (measured) | Ours to set (0004) |
-| Same reply whether or not an email has an account | Yes (measured) | Ours to build and test |
-| Emailed link signs in only after a button press | No, it signs in when the link is opened; we would add our own page | Ours to build (0002) |
-| Stores no readable network address or browser details | Stores both by default (measured) | Stores neither |
-| Extra surface | 39 request paths, some unwanted; one let a member store a `javascript:` address (measured) | Only what we write |
-
-Size alone does not rule Better Auth out: the Worker limit is 64 MiB uncompressed, not 3 MiB as an earlier brief said (`research/cloudflare-limits.md`, confirmed again in the trial report).
+1. **Better Auth 1.7.32.** Trial report: `research/better-auth-trial.md` (measured locally).
+   - It works, and its size fits (the Worker limit is 64 MiB uncompressed, not 3 MiB as an earlier brief said).
+   - It stores session tokens readable, with no setting to change that; build rules section 7 requires hashes. A wrapper that hashed them made "sign out that device" report success while the device stayed signed in.
+   - 47 packages; passkey check about 7 ms against a 10 ms limit; 8 to 9 rows written per sign-in; stores network address and browser name by default; 39 request paths, one of which let a member store a `javascript:` address.
+   - The honest case for it: widely used, bugs found and fixed in public.
+2. **Our own code on Web Crypto** (emailed links, Google token check, passkey checker). 0 packages, about 10 KiB, 0.8 to 2.8 ms in the scratch version. **Rejected by the owner**: only our own review would stand behind protocol checks.
+3. **`openid-client` 6.9.1** with a provider chosen by each site owner. Research: `research/provider-sign-in.md`.
+   - MIT; 3 packages in total (`openid-client`, `oauth4webapi`, `jose`); 35 KiB minified; lists Cloudflare Workers as supported; certified as an OpenID relying party; no advisories in the OSV database; 26 million downloads a week (all measured or read from the packages).
+   - In a scratch Worker against a mock provider it refused wrong state, nonce, PKCE value, issuer and audience, an expired token and a missing ID token (measured).
+   - **Trap:** with default settings a damaged signature was accepted. With `enableNonRepudiationChecks` it was refused (measured).
+   - One main author for all three packages: a single point of failure.
+4. `@simplewebauthn/server` for our own passkey step: usable but 25 packages. Left out of 1.0 (0002).
 
 ## Decision
 
-**Option 2: write our own**, in `src/auth/`, using only Web Crypto.
+Option 3. All sign-in protocol checks are done by `openid-client`. We call it in two routes (0002) and write no check of our own except "is `email_verified` exactly true".
 
-The deciding reason is the session-token rule: Better Auth cannot meet it without a wrapper that broke signing out a single device. The other reasons are 47 packages against none, two to four times the processor cost with a passkey check close to the limit, more rows written per sign-in, and that we would still have to write the storage driver, limits per email, invite checks and the confirm page ourselves.
+Rules for how we use it:
 
-**The honest argument for Better Auth:** many people use and review it, and its bugs get found and fixed in public (27 advisories listed, none open against the tested version). It has Google sign-in built in. Our code will have only our own review. If the owner prefers it anyway, the trial report lists the five conditions under "Conditions if we use it anyway".
+- `enableNonRepudiationChecks` is always on. A test sends a token with a damaged signature and expects a refusal; that test may never be removed or skipped.
+- We always pass `pkceCodeVerifier`, `expectedState`, `expectedNonce` and `idTokenExpected: true`. A test for each proves a wrong value is refused.
+- `allowInsecureRequests` only when the issuer's host is `localhost`; a test proves any other `http` issuer is refused.
+- We do not call `jose` or `oauth4webapi` directly.
+- The version is pinned exactly; Dependabot watches it; the owner's guide says security updates are the site owner's to install.
 
-## What we commit to because we chose our own
-
-- Start from the two scratch files, `research/own-sign-in-probe.js` and `research/passkey-probe.js`. They are starting points, not production code. Expect 300 to 500 lines plus about 100 for Google (inferred in the trial report).
-- **Every check has a test that proves a bad input is refused**: used, lapsed and altered tokens; each Google claim (signature, issuer, audience, expiry, `nonce`, `state`, `email_verified`); each passkey check (origin, host hash, challenge, flag, signature, owner). The list is THREATS.md section 1.
-- The emailed link signs nobody in when opened; only the Continue button does (0002).
-- Deleting an account also deletes sign-in links waiting for that email (the trial found Better Auth missed this).
-- The security reviewer attacks `src/auth/` line by line in stage 2 and again in stage 7. A serious finding is fixed and re-checked by the same reviewer.
-- Passkeys are ES256 only with no attestation. Some hardware keys that offer only other algorithms will not work; email or Google sign-in still does.
-- The real processor time is measured at the owner-run test deploy in stage 2.
+Sessions are not part of this: no fitting library exists (`research/provider-sign-in.md` section 5). A random token from the platform and its SHA-256 in a row is ordinary application code, specified in 0004 and reviewed by the security reviewer.
 
 ## Consequences
 
-- No new runtime dependency for sign-in.
-- We own every security fix. The release notes and owner's guide must say how owners hear about and install them.
-- `src/auth/` exposes a small surface (handle a sign-in request; who is this cookie; end one or all sessions; delete a member's sign-in data), so it could be swapped for a library later without touching the rest.
+- One runtime dependency where there was none. Rule 8's one-line reason: reviewed and certified sign-in checks, so we write none.
+- No emailed links, no passkey code, no Resend. `research/own-sign-in-probe.js` and `passkey-probe.js` stay in the repo as research only and are not starting points for anything.
+- The local and test provider is `oauth2-mock-server` 9.5.0 (MIT, dev only, 3 packages). It needs Node 22.12 or later, so `package.json` must say so. Keep one mock running for a whole test run: restarting it changes its keys and sign-ins fail for a minute (measured).
 
 ## Revisit when
 
-- The security review finds the same kind of mistake twice in `src/auth/`.
-- Better Auth, or another small library, gains hashed session storage and a build without the parts we do not use.
-- We need a sign-in method that is hard to write safely ourselves.
+- `openid-client` gets an advisory that is slow to fix, or its author stops.
+- The owner wants our own passkey step after all.

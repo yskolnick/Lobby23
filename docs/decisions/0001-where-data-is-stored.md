@@ -1,6 +1,6 @@
 # 0001 Where accounts, boards and profiles are stored
 
-Status: proposed for Gate 2. Date: 2026-12-28.
+Status: proposed for Gate 2. Date: 2026-12-28 (revised after the spec check).
 
 ## Context
 
@@ -8,8 +8,8 @@ Today one Durable Object, `ChatHub`, holds every room and connection, with two s
 
 Facts this rests on (all from `docs/build/research/cloudflare-limits.md`):
 
-- Row limits per day: 5 million read, 100,000 written. Deletes count as writes; each index adds at least one written row. (measured)
-- If the Durable Object row limits are passed, SQLite objects in the account **cannot start** until 00:00 UTC. That would stop chat and sign-in, not only posting. (measured)
+- Row limits per day: 5 million read, 100,000 written. Deletes count as writes; each index adds at least one written row; a text key costs an extra row unless the table is `WITHOUT ROWID` (`research/cloudflare-facts-2.md` section 1, measured by probe).
+- If either Durable Object row limit is passed, SQLite objects in the account **cannot start** until 00:00 UTC. That would stop chat and sign-in, not only posting. (measured)
 - One object awake all day uses 11,059 of the 13,000 GB-seconds allowed. Two always-awake objects (22,118) do not fit. (inferred from measured numbers)
 - D1 has its own 5 million / 100,000 row limits, probably counted apart from Durable Objects. (inferred) Going over makes D1 queries fail until midnight; stored data is unaffected. A D1 database holds 500 MB. (measured)
 - Storage per object on free: the docs say both 1 GB and 10 GB. We plan for 1 GB. (not confirmed)
@@ -30,15 +30,18 @@ Facts this rests on (all from `docs/build/research/cloudflare-limits.md`):
 
 Option 1. All stored data lives in the one `ChatHub` object's SQLite database, in tables listed in `docs/build/DATA.md`. The class name and the `CHAT` binding stay as they are, so no class rename is needed.
 
-The sample small site (50 members, 5,000 chat lines, 100 board posts in a day) uses about 12% of the daily row writes and 2% of rows read; see the sums in `docs/build/PLAN.md`.
+The sample small site (50 members, 5,000 chat lines, 100 board posts in a day) uses about 14% of the daily row writes and 2% of rows read; see the sums in `docs/build/PLAN.md`.
 
 ## Consequences
 
 - The write budget is a design rule, not an afterthought: see 0008 and 0011.
 - Hot tables get no extra indexes unless a query needs one; each index is a written row.
 - Each feature keeps its SQL in its own module (`src/boards/` and so on), so one feature could move to D1 later without touching the rest.
-- Sign-in data (0003, our own code) lives in this same database.
-- The object's SQL does not accept `BEGIN` (`research/better-auth-trial.md`, inferred). "One transaction" in these records means the storage API's own transaction call; stage 1 confirms it with a test that a failed step leaves nothing behind.
+- Accounts and sessions live in this same database. The sign-in provider (0002) holds its own copy of each member's email outside it.
+- "One transaction" in these records means `transactionSync` with a plain function; it rolls back on error, but not if the function is `async` (`cloudflare-facts-2.md` section 2, measured locally).
+- Tables with a text key are made `WITHOUT ROWID`, and every index is counted in the sums.
+- Design for 10 ms of processor time per request, message or alarm inside the object (`cloudflare-facts-2.md` section 6); work on many rows is sliced (0011).
+- **"Deleted" means deleted from the live database.** Cloudflare can restore an object's database to any moment in the past 30 days and can export past copies (`cloudflare-facts-2.md` section 5). We never call restore, but an owner could. DATA.md and the README say so.
 - Other Workers in the same Cloudflare account share the same daily limits. The setup guide must say so.
 
 ## Revisit when

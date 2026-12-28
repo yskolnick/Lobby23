@@ -1,4 +1,4 @@
-# Jschmooze
+# Lobby23
 
 Anonymous drop-in chat rooms for anyone, old-school AOL style.
 

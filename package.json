@@ -1,5 +1,5 @@
 {
-  "name": "jschmooze",
+  "name": "lobby23",
   "version": "1.0.0",
   "description": "Anonymous drop-in chat rooms, old-school AOL style",
   "main": "src/worker.js",

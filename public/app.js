@@ -38,7 +38,7 @@
   const $ = (id) => document.getElementById(id);
 
   const state = { me: '', roomId: null, rooms: [], sound: true, host: false, ignored: new Set(), ims: new Map(), imWith: null, menuFor: null };
-  try { state.sound = localStorage.getItem('jschmooze-sound') !== 'off'; } catch {}
+  try { state.sound = localStorage.getItem('lobby23-sound') !== 'off'; } catch {}
 
   const el = {
     name: $('screen-name'), soundToggle: $('sound-toggle'),
@@ -218,7 +218,7 @@
     state.banned = true;
     exitRoom();
     el.chatTitle.textContent = 'Signed off';
-    el.topic.textContent = `You've been banned from Jschmooze until ${new Date(until).toLocaleString()}.`;
+    el.topic.textContent = `You've been banned from Lobby23 until ${new Date(until).toLocaleString()}.`;
     socket.stop();
   });
   socket.on('error', ({ text }) => toast(text));
@@ -368,7 +368,7 @@
 
   el.soundToggle.addEventListener('click', () => {
     state.sound = !state.sound;
-    try { localStorage.setItem('jschmooze-sound', state.sound ? 'on' : 'off'); } catch {}
+    try { localStorage.setItem('lobby23-sound', state.sound ? 'on' : 'off'); } catch {}
     renderSound();
   });
 

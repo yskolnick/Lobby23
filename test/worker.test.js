@@ -94,8 +94,8 @@ test('screen names are unique and validated', async () => {
   const a = await client();
   const b = await client();
   assert.equal((await a.emit('setName', { name: 'x' })).ok, false);
-  assert.ok((await a.emit('setName', { name: 'Schmoozer' })).ok);
-  assert.equal((await b.emit('setName', { name: 'schmoozer' })).ok, false);
+  assert.ok((await a.emit('setName', { name: 'LobbyCat' })).ok);
+  assert.equal((await b.emit('setName', { name: 'lobbycat' })).ok, false);
 });
 
 test(`rooms cap at ${ROOM_CAPACITY}`, async () => {

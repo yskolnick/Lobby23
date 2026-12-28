@@ -1,6 +1,6 @@
 # Dealing with questionable characters
 
-Jschmooze is anonymous, so there are no accounts to suspend and no moderators
+Lobby23 is anonymous, so there are no accounts to suspend and no moderators
 on duty. Instead, the rooms police themselves, the way old AOL rooms mostly
 did, with a few automatic backstops. Here is the whole system in order of
 how often it kicks in.

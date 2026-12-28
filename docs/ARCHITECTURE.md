@@ -1,4 +1,4 @@
-# How Jschmooze works
+# How Lobby23 works
 
 Five files do all the work. Nothing else is required.
 

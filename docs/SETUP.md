@@ -1,4 +1,4 @@
-# Setting up Jschmooze from scratch
+# Setting up Lobby23 from scratch
 
 This is everything needed to run your own copy. Budget: **$0**. It runs on
 Cloudflare's free plan and nothing here requires a credit card.
@@ -32,31 +32,31 @@ npm run deploy
 ```
 
 The last line printed is your public address, something like
-`https://jschmooze.<your-account>.workers.dev`. Send it to people. That's it.
+`https://lobby23.<your-account>.workers.dev`. Send it to people. That's it.
 
 Every time you change the code, run `npm run deploy` again. A deploy takes
 about ten seconds and clears any rooms people made, which is fine.
 
 ### If the site shows a Cloudflare login page
 
-Some accounts have Zero Trust → Access set to protect every Worker. Jschmooze
+Some accounts have Zero Trust → Access set to protect every Worker. Lobby23
 must be public, so add an exception: in the Cloudflare dashboard go to
 **Zero Trust → Access → Applications → Add an application → Self-hosted**,
-pick the `jschmooze` Worker as the destination, and add a single policy with
+pick the `lobby23` Worker as the destination, and add a single policy with
 action **Bypass** and the rule **Everyone**. (Most new accounts
 won't need this.)
 
 ### Optional: your own domain name
 
 If you own a domain on Cloudflare, add it under
-**Workers & Pages → jschmooze → Settings → Domains & Routes**. Nothing in the
+**Workers & Pages → lobby23 → Settings → Domains & Routes**. Nothing in the
 code changes.
 
 ## 3. Keeping it free
 
 Cloudflare's free Workers plan (as of 2026) gives you per day:
 
-| Limit | Free plan | What that means for Jschmooze |
+| Limit | Free plan | What that means for Lobby23 |
 | --- | --- | --- |
 | Requests | 100,000 | Each page load is ~4; each chat message counts as 1/20th of a request |
 | Durable Object compute | 13,000 GB-seconds | The chat hub *hibernates* whenever nobody is typing, so an idle day costs ~0 |
@@ -94,7 +94,7 @@ After editing: `npm test`, then `npm run deploy`.
   server's log as people use it.
 - To wipe all kicks and bans: deploy a version with a different `name` in
   `wrangler.jsonc`, or delete the Durable Object under **Workers & Pages →
-  jschmooze → Settings → Bindings**.
+  lobby23 → Settings → Bindings**.
 
 See `ARCHITECTURE.md` for how the pieces fit together and `MODERATION.md`
 for how troublemakers are handled.

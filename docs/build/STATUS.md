@@ -4,11 +4,11 @@ Updated: 2026-12-28. A new session can continue from this file and `docs/build/B
 
 ## Where we are
 
-- **Phase:** B (plan). GATE 1 passed on 2026-12-28; answers are in `docs/build/DECISIONS-GATE1.md`, including a later change: **no hand-written sign-in protocol code; the site owner picks a sign-in provider.**
-- **Drafted:** PLAN.md, DATA.md, THREATS.md, decision records 0001 to 0013, LOOK.md with two working samples (`docs/build/look/`).
-- **Spec check found 16 serious, 23 moderate, 14 minor problems** (`docs/build/reviews/phase-b-spec-check.md`). The plan is not ready for Gate 2 until the architect revises it.
-- **In progress:** scout on Neon Auth and standard-provider sign-in (`research/provider-sign-in.md`). Then the architect revises every Phase B document against: the spec check, `research/cloudflare-facts-2.md`, the provider research and the owner's ruling. Then the spec-checker checks the serious findings again.
-- **Next:** GATE 2 (one-page plan, two looks, changes from the prompt). Wait for the owner.
+- **Phase:** B (plan), at **GATE 2**. Waiting for the owner.
+- **Ready to show:** `docs/build/PLAN.md` (one-page plan at the top; eight owner questions in section 12), `LOOK.md` with two working samples in `docs/build/look/`, `DATA.md`, `THREATS.md`, decision records 0001 to 0013, `LATER.md`.
+- **Checked:** three spec-check rounds (`docs/build/reviews/`). Open moderate items are listed in PLAN.md section 13 with the stage spec that must settle each.
+- **Sign-in ruling by the owner:** no hand-written sign-in protocol code. Each site owner picks a provider (Google, Kinde, Logto, or any OpenID Connect provider); `openid-client` does the checks; Lobby23 sends no email and has no passkey code of its own.
+- **Next after Gate 2:** architect writes `docs/specs/stage-1-kit.md`, spec-checker attacks it, then GATE 3 (show the first spec, wait).
 - **Branch:** `build/phase-a` (docs and agent definitions only; no feature code).
 
 ## Done
@@ -60,9 +60,11 @@ Updated: 2026-12-28. A new session can continue from this file and `docs/build/B
 - Whether the Rate Limiting binding is on the free plan. Sign-in limits will be enforced in the Durable Object.
 - Brevo without a domain; passkeys in Safari, Firefox and on hardware keys.
 
-## Open questions for the owner
+## Open questions for the owner (GATE 2)
 
-None right now. The next ones come at GATE 2.
+1. Approve the plan (PLAN.md, one page at the top).
+2. Pick a look: A "Front Desk" or B "Wire".
+3. The eight questions in PLAN.md section 12.
 
 ## Blocked
 

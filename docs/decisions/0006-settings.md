@@ -19,9 +19,10 @@ Stage 1 needs one settings file an owner can edit without reading code. The serv
 
 Option 1. The file is `public/site.json`.
 
-- **Everything in it is public.** Secrets (`OWNER_EMAIL`, `SIGNIN_CLIENT_SECRET`) are Worker secrets, set with `wrangler secret put` or in a local `.dev.vars` file that git ignores. A test fails if `site.json` holds an unknown key or a value shaped like a secret.
+- **Everything in it is public.** Secrets (`OWNER_SETUP_CODE`, `SIGNIN_CLIENT_SECRET`) are Worker secrets, set with `wrangler secret put` or in a local `.dev.vars` file that git ignores. A test fails if `site.json` holds an unknown key or a value shaped like a secret.
 - **Server:** the Worker and the object each read `/site.json` through the static-files binding once per start, check every value and fill defaults (`src/settings.js`). Tests point the static-files folder at a copy holding their own `site.json`, so an owner's own rooms never break `npm test`.
-- **A bad or unfinished file never stops static pages.** Instead every server route answers "setup is not finished: <key>: <what is wrong>", and the page shows it. On a host other than `localhost`, an empty `address`, an empty `contact`, the `mock` provider or a missing secret all count as unfinished. `npm test` runs the same check on the repo's file.
+- **A bad file never stops static pages.** Instead every server route answers "setup is not finished: <key>: <what is wrong>", and the page shows it. `npm test` runs the same check on the repo's file.
+- **What counts as unfinished depends on the stage of the code.** In stage 1 only a file that cannot be read or has a wrong value does; a deployed stage 1 site with the default file serves chat exactly as today, with an empty `address` meaning "the address of the request". **From stage 2**, on a host other than `localhost`, these also count: an empty `address` or `contact`, the `mock` provider, a missing `SIGNIN_CLIENT_SECRET`, a missing or short `OWNER_SETUP_CODE`. A stage 1 test runs the default file under a non-local host and expects chat to work; a stage 2 test expects "setup is not finished".
 - **Browser:** `public/js/site.js` fetches `/site.json`, sets name, rooms and rules as text and colours as CSS variables through script. Colours must match `#rrggbb`. The last good copy is kept in the browser so the next visit paints correctly at once.
 - **Changing a setting** means editing the file and deploying again. `docs/SETTINGS.md` explains every key.
 
@@ -47,9 +48,8 @@ So filling in `address` never breaks a copy on the owner's own computer. On loca
 | `signIn.provider` | `google`, `kinde`, `logto`, `oidc` or `mock` [2] | `mock` |
 | `signIn.issuer`, `signIn.clientId` | The provider's address and our client ID there (both public by nature) [2] | preset or none |
 | `signIn.providerName` | What the button says for `oidc` [2] | preset name |
-| `signIn.moveFrom` | Old provider's issuer while members are being moved (0002) [2] | none |
 | `chat.holdMinutes` | How long chat lines are held for reports: 0 (off) to 120 [3] | 15 |
-| `limits.dailyRowWrites`, `limits.dailyRowsRead` | Our own ceilings; lower them if the account runs other Workers [1] | 100000, 5000000 |
+| `limits.dailyRowWrites`, `limits.dailyRowsRead` | Our own ceilings; lower them if the account runs other Workers. Not below 40,000 and 1,000,000, so the cut-offs in 0011 keep their order [1] | 100000, 5000000 |
 | `boards` | List of `{ id, name, about }` [5] | two starter boards |
 
 `chat.holdMinutes` stops at 120, not the 1,440 Gate 1 allowed; see 0008 (Gate 2 question).
@@ -58,7 +58,7 @@ So filling in `address` never breaks a copy on the owner's own computer. On loca
 
 - The raw page title stays "Lobby23" until script runs, so link previews on other sites show that. Parked.
 - First-ever visit may flash default colours for a moment.
-- A site deployed with `mock` sign-in or no address says "setup is not finished" instead of letting anyone in.
+- From stage 2 a site deployed with `mock` sign-in or no address says "setup is not finished" instead of letting anyone in.
 
 ## Not confirmed
 

@@ -52,7 +52,7 @@ The `_headers` file does **not** apply to replies the Worker makes itself (measu
 ## Not confirmed
 
 - `_headers` on static pages was measured locally (`cloudflare-facts-2.md` section 3); on a deployed site it is checked at the stage 2 test deploy.
-- That the `invocation_logs` switch is spelled as above and really keeps addresses out of logs: a scout confirms the spelling before the stage 1 spec, and the test deploy looks at a real log.
+- That turning `invocation_logs` off really keeps addresses out of logs: the test deploy looks at a real log. (The spelling is confirmed: it is in wrangler 4.147.0's own schema, measured in the second spec check.)
 
 ## Revisit when
 

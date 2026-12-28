@@ -24,7 +24,7 @@ Today: 11 tests in `test/worker.test.js` on `node:test`, starting `wrangler dev`
 - **One connection helper.** All tests open chat through `test/helpers/connect.js`, which sends `Origin` (and from stage 2 the session cookie). In stage 1 the 11 existing tests are moved onto it; what they check does not change, how they connect does.
 - **Network addresses in tests.** `TRUST_TEST_IP` and `?ip=` stay through stage 1, because per-address rules still exist there. Stage 2 removes address rules and the variable with them.
 - **Test-only doors.** When the Worker variable `TEST_HOOKS=1` is set **and** the host is `localhost`: move the clock forward, and run the clean-up and job runner now. All time in server code comes from one `now()` function. The variable is set only by the harness; a test fails if `wrangler.jsonc` mentions it.
-- **Sign-in tests** use one `oauth2-mock-server` kept running for the whole run (restarting it changes its keys and breaks sign-in for a minute, measured). It can alter each token, which drives every refusal test in 0002, including the damaged signature.
+- **Sign-in tests** use one `oauth2-mock-server` kept running for the whole run (restarting it changes its keys and breaks sign-in for a minute, measured). By default it signs everyone in as one person with no email claims, so the helper sets the subject, email and `email_verified` for a chosen pretend person on each sign-in, and can make any claim wrong, which drives every refusal test in 0002, including the damaged signature.
 - **Every stage adds:** a sleep-and-wake test (harness `evictDurableObject`, behind one helper); a many-sleeps test for the meter (0011); a dropped-connection test; an upgrade test with a named list of what must survive (0007); a "not allowed" test for every action in the rights table (0010); and the delete-account test below.
 - **The delete-account test** makes a member with a random screen name and email, uses every feature built so far, deletes the account, runs jobs to the end, then searches every table and the key-value store. It passes only if the member's ID, name and email appear nowhere **except in the named list of allowed leftovers in DATA.md** (for example the held screen name). A new leftover fails the test until DATA.md and the README list it.
 - **Browser tests** run at 360 pixels wide, with reduced motion, at 200% text size, and by keyboard only for each main task, and assert zero axe findings for WCAG 2.2 AA tags. The experience reviewer does a screen-reader pass each stage; that part is a person's (or agent's) report, not an automated test.
@@ -42,7 +42,9 @@ Dev dependencies: `oauth2-mock-server` (MIT, a stand-in sign-in provider), `play
 ## Not confirmed
 
 - The workflow and browser install on GitHub Actions (first run in stage 1).
-- That Node's `WebSocket` accepts an `Origin` header the way it accepts `Cookie` (it sent `null` by default in the spec-checker's probe). Stage 1 tries it first; the fallback is the `ws` package as a dev dependency, which would need the lead's OK under rule 8.
+- How the chosen pretend person reaches the mock provider (0002); settled by the first task of stage 2.
+
+Closed: Node 22's `WebSocket` sends a custom `Origin` and `Cookie` (measured in the second spec check), so no extra package is needed.
 
 ## Revisit when
 

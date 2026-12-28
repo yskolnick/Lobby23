@@ -30,7 +30,7 @@ Facts this rests on (all from `docs/build/research/cloudflare-limits.md`):
 
 Option 1. All stored data lives in the one `ChatHub` object's SQLite database, in tables listed in `docs/build/DATA.md`. The class name and the `CHAT` binding stay as they are, so no class rename is needed.
 
-The sample small site (50 members, 5,000 chat lines, 100 board posts in a day) uses about 14% of the daily row writes and 2% of rows read; see the sums in `docs/build/PLAN.md`.
+The sample small site (50 members, 5,000 chat lines, 100 board posts in a day) uses about 14% of the daily row writes and 3% of rows read; see the sums in `docs/build/PLAN.md`.
 
 ## Consequences
 

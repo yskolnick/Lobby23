@@ -4,13 +4,13 @@
 
 **What gets built.** Lobby23 grows from an anonymous chat into a kit for a small community site: accounts, owner tools, buddy lists, message boards and profiles, in seven stages. Each stage ends with a pull request you merge.
 
-**How it runs.** One Cloudflare Worker and one Durable Object holding all data, on the free plan. Pages stay plain HTML, CSS and JavaScript with no build step. A sample small site (50 active members, 5,000 chat lines and 100 board posts a day) uses about 14% of the tightest daily limit, rows written.
+**How it runs.** One Cloudflare Worker and one Durable Object holding all data, on the free plan. Pages stay plain HTML, CSS and JavaScript with no build step. A sample small site (50 active members, 5,000 chat lines and 100 board posts a day) uses about 14% of the tightest daily limit, rows written (reading pages writes nothing).
 
 **Sign-in (your ruling).** We write no sign-in protocol code. Each site owner picks a provider: Google, Kinde, Logto, or any standard OpenID Connect provider. One reviewed library, `openid-client`, does the checking. Lobby23 sends no email. After sign-in we issue our own 30-day session.
 
 **What members are told is stored.** Their provider's ID for them, email, screen name; chat held 15 minutes for reports, then erased; reports 90 days; activity log 180 days. We say plainly that the provider keeps its own copy of their email, and that Cloudflare can restore a deleted database for 30 days, so "removed" means removed from the live site.
 
-**Safety first.** Every kind of stored member text can be reported, removed by staff and deleted, in the stage that first stores it. A site-wide meter slows the site in steps before Cloudflare's limits would switch it off.
+**Safety first.** Chat, posts and profiles can be reported, removed by staff and deleted from the stage that first stores them. Screen names and room names get this in stage 2; room names exist today and in stage 1 without it. A site-wide meter slows the site in steps before Cloudflare's limits would switch it off.
 
 | Stage | You get | Rough size (agent runs; million tokens) |
 | --- | --- | --- |
@@ -26,13 +26,13 @@ Totals: 104–164 runs, 21–42 million tokens. No measured baseline yet; any fi
 
 **What changed from your prompt** (full list in section 9): chat is now held briefly; sign-in is by provider, with no passwords, no emailed links and no passkeys of ours; no network addresses stored, so no address bans; reports about names start in stage 2; chat hold capped at 2 hours, not 24.
 
-**Decisions only you can make** (section 12): (1) no passkeys of ours in 1.0; (2) which provider you will register for the stage 2 test deploy; (3) a second real deploy in stage 7; (4) what may outlive a deleted account; (5) a 30-day owner list for removing people at the provider; (6) hold capped at 2 hours; (7) moving accounts by email when an owner changes provider.
+**Decisions only you can make** (section 12): (1) no passkeys of ours in 1.0; (2) which provider you will register for the stage 2 test deploy; (3) a second real deploy in stage 7; (4) what may outlive a deleted account; (5) a 30-day owner list for removing people at the provider; (6) hold capped at 2 hours; (7) no moving of accounts when an owner changes provider, because the only way to do it trusts the new provider's word about emails; (8) the owner role is claimed with a one-time setup code, not an email.
 
 **Biggest risks.** Nothing has run on a real Cloudflare account or a real provider yet. Kinde and Logto presets stay "untested" until someone signs in through them on a deployed site.
 
 ---
 
-Written for Gate 2; revised after the owner's sign-in ruling and the spec check (`docs/build/reviews/phase-b-spec-check.md`; answers in `phase-b-responses.md`). Read with `docs/decisions/` (0001 to 0013), `DATA.md` and `THREATS.md`.
+Written for Gate 2; revised after the owner's sign-in ruling and two spec checks (`docs/build/reviews/phase-b-spec-check.md` and `-2.md`; answers in `phase-b-responses.md`). Read with `docs/decisions/` (0001 to 0013), `DATA.md` and `THREATS.md`.
 
 ## 1. The shape
 
@@ -58,14 +58,14 @@ Sample day: 50 members active, 5,000 chat lines (rooms and instant messages), 10
 | --- | --- | --- | --- |
 | **Worker requests: 100,000** | Pages, `site.json` and the favicon are static: 0. Per member: 3 visits × 1 "who am I" call + about 10 chat connections = 650. Board reading 1,000, posting 100. Sign-ins 20 × 2 = 40. Other 500 | about 2,300 | 2% |
 | **Object requests: 100,000** | The 2,300 above, less sign-in starts. Incoming chat messages: 5,000 lines + 3,000 joins, leaves, presence. Keep-alive pings if they count: 50 × 4 hours × 60 = 12,000. Alarms up to 300 | 22,600 if every message counts; about 3,600 at 20 to 1 | 23% or 4% |
-| **Rows written: 100,000** | Held chat, worst case of one line per batch: 5,000 + 5,000 deletes + 288 alarms = 10,288. Board posts 100 × 5 (post, index, topic update with its index) = 500; edits 60. Sign-ins 20 × 2 = 40. Daily-limit rows 400, and their removal next day 400. Meter saves about 1,500. Reports, staff, log 100. Buddies, blocks, profiles 150. Clean-up 200 | about 13,700 | 14% |
-| **Rows read: 5,000,000** | Session look-ups 6,000. Re-checking open connections on each wake: up to 60,000. Board pages 1,000 × 60 = 60,000. Buddy lists 15,000. Sweeps, reports, limits 20,000 | about 160,000 | 3% |
+| **Rows written: 100,000** | Held chat, worst case of one line per batch: 5,000 + 5,000 deletes + 288 alarms = 10,288. Board posts 100 × 4 (post, its index, topic update, topic index) = 400; edits 60. Reading board pages writes nothing (0011). Sign-ins 20 × 2 = 40. Daily-limit rows 400, and their removal next day 400. Meter saves about 1,500. Reports, staff, log 100. Buddies, blocks, profiles 150. Clean-up 200 | about 13,500 (13,538) | 14% |
+| **Rows read: 5,000,000** | Session look-ups 6,000. Re-checking open connections on each wake: up to 60,000. Board pages 1,000 × 60 = 60,000. Buddy lists 15,000. Sweeps, reports, limits 20,000 | about 161,000 | 3% |
 | **Object awake time: 13,000 GB-s** | One object. The 5-second chat timer and 30-second meter timer keep it awake and are billed: for this day up to 5,000 × 5 s × 0.128 = 3,200 GB-s from chat alone. Awake all 24 hours is 11,059, and one object cannot pass that | at most 11,059 | at most 85% |
 | **Storage: plan for 1 GB** | Board text about 200 KB a day; the rest under 5 MB | about 75 MB after a year | 7% |
 
 Rows written is the tightest limit we control. Awake time is capped by having one object. Other Workers in the owner's account share every one of these.
 
-Design bounds: held chat stays near 35,000 rows a day (34,898 for this day's 5,000 lines; 0008); one member at every cap writes about 700 rows a day (0011); the meter itself costs at most 2,880; optional writes stop at 80% and chat stops while a reserve of 5,000 rows plus the held-chat backlog remains.
+Design bounds: held chat stays near 35,000 rows a day (34,898 for this day's 5,000 lines; 0008); one member at every cap writes about 900 rows a day (0011); the meter itself costs at most 3,380; the rows-read count can run up to 17% low, so its cut-offs sit at 60% and 75%; optional writes stop at 80% and chat stops while a reserve of 5,000 rows plus the held-chat backlog remains.
 
 ## 4. Real deploys: what each must measure
 
@@ -87,7 +87,7 @@ Nothing so far has run on a real Cloudflare account, GitHub Actions, or a real p
 
 **Never confirmed by us unless someone tries it live:** each provider preset other than the one used above; delivery of Kinde's and Logto's code emails; how long providers keep backups. The setup guide labels untried presets "untested".
 
-Other open facts and where they close: the CI workflow (first push in stage 1); Node sending `Origin` on a WebSocket (first task of stage 1); the exact spelling of the request-log switch (scout, before the stage 1 spec); `__Host-` cookies on localhost in Firefox and Safari (by hand, stage 2).
+Other open facts and where they close: the CI workflow (first push in stage 1); `__Host-` cookies on localhost in Firefox and Safari (by hand, stage 2); which presets honour a forced fresh sign-in (stage 2 test deploy). Closed by the second spec check (measured): Node 22's `WebSocket` sends a custom `Origin`; the request-log switch is spelled `invocation_logs`.
 
 ## 5. Splitting the code so builders do not collide
 
@@ -109,7 +109,7 @@ Order inside a stage: architect writes the spec → spec-checker attacks it → 
 | --- | --- | --- | --- | --- |
 | 1.1 | Split `worker.js` into the 0013 layout; no change in what it does | server A | `src/chat/**`, `src/lib/text.js`, `ids.js`, `clock.js` | spec |
 | 1.2 | Test harness, the connection helper that sends `Origin`, the 11 tests moved onto it; sleep, restart and hostile-input tests; CI workflow with two jobs | server B | `test/helpers/**`, `test/server/chat.test.js`, `.github/workflows/test.yml` | spec |
-| 1.3 | Settings loader and checker, `Origin` rule with the localhost case, "setup is not finished" replies | server B, after 1.2 | `src/settings.js`, `src/http/**`, their tests | 1.1 |
+| 1.3 | Settings loader and checker (sign-in keys are read but not required until stage 2; test: the default file on a non-local host still serves chat), `Origin` rule with the localhost case, "setup is not finished" replies | server B, after 1.2 | `src/settings.js`, `src/http/**`, their tests | 1.1 |
 | 1.4 | `db.js` with the meter for writes and reads, migration step 1 (rooms and marks out of key-value storage), the one alarm, the job runner, `rights.js`, limits, log module | server A, after 1.1 | `src/store/**`, `src/lib/limits.js`, `rights.js`, `log.js`, their tests | 1.1 |
 | 1.5 | Chat reads rooms from settings and stores through `db.js`; size limits | server A, after 1.3 and 1.4 | `src/chat/**` | 1.3, 1.4 |
 | 1.6 | Front end split into modules; read settings; the look chosen at Gate 2; remove other companies' names and emoji icons; contrast fixes; keyboard access to names; replace browser pop-ups; back-off on reconnect; "this site lives at…" notice; `_headers`, favicon | web | `public/**` except `site.json` | Gate 2 look; 1.3 format |
@@ -123,12 +123,12 @@ Side by side: 1.1 with 1.2; then 1.3, 1.4, 1.6, 1.8; then 1.5 and 1.7. Stores no
 
 | # | Task | Owner | Files | Needs |
 | --- | --- | --- | --- | --- |
-| 2.1 | Migration step 2; members; sessions; sign out and sign out everywhere | server A | `src/store/migrations.js`, `src/accounts/members.js`, `sessions.js`, fixtures, tests | spec |
-| 2.2 | The two sign-in routes on `openid-client`; presets; mock provider for local use and tests; every refusal test in THREATS 1.2, 1.3, 1.9, 1.10 | server B | `src/signin/**`, `scripts/dev.js`, `test/helpers/mock-provider.js`, tests | spec |
+| 2.1 | Migration step 2; members; sessions; sign out and sign out everywhere; **stage 2 rights and the caps for every stage 2 action** (`src/lib/rights.js`, limits list) | server A | `src/store/migrations.js`, `src/accounts/members.js`, `sessions.js`, fixtures, tests | spec |
+| 2.2 | The two sign-in routes on `openid-client`; presets; mock provider for local use and tests, with a way to pick one of several pretend people with verified emails (first thing settled); settings check now requires provider, secret and setup code off localhost; every refusal test in THREATS 1.2, 1.3, 1.9, 1.10 | server B | `src/signin/**`, `scripts/dev.js`, `test/helpers/mock-provider.js`, tests | spec |
 | 2.3 | Live chat identity: cookie at the handshake, member-keyed rooms, kicks, votes and time-outs, staff exempt, 3 connections, closing on sign-out; reacts to "name changed" | server A, after 2.1 | `src/chat/**`, `test/helpers/connect.js` | 2.1 |
-| 2.4 | Joining at the callback (invite, name, age box, rules version, `OWNER_EMAIL` rule), invites, name change and held names, provider move | server B, after 2.2 | `src/accounts/join.js`, `invites.js`, `names.js`, `move.js`, tests | 2.1 formats, 2.2 |
-| 2.5 | Account deletion (first transaction plus job), suspended-or-not notice path, owner "remove member"; reports about screen names and room names, owner list, close room | server A, after 2.3 | `src/accounts/deletion.js`, `src/staff/reports.js`, `rooms-staff.js`, tests incl. the delete-account test | 2.3, 2.4 |
-| 2.6 | Sign-in button, join form, landing pages after sign-in, suspended notice, account screen, report-a-name dialogs, owner's list, every state | web | `public/**` except `site.json`; `test/browser/**` | spec formats |
+| 2.4 | Joining at the callback (every join answer checked again: invite, name, age box, rules version), the one-time setup code, invites, name change and held names, the notice cases in 0002 | server B, after 2.2 | `src/accounts/join.js`, `owner-claim.js`, `invites.js`, `names.js`, tests | 2.1 formats, 2.2 |
+| 2.5 | Account deletion (proof matched to the account, `max_age` where supported, bounded first transaction plus job), owner "remove member" and "lift time-out"; reports about screen names and room names, owner list, close room | server A, after 2.3 | `src/accounts/deletion.js`, `src/staff/reports.js`, `rooms-staff.js`, tests incl. the delete-account test | 2.3, 2.4 |
+| 2.6 | Sign-in button, join form, the one `notice.html` page for every case in 0002, the local "sign in as" list, account screen, report-a-name dialogs, owner's list, every state | web | `public/**` except `site.json`; `test/browser/**` | spec formats |
 | 2.7 | README (stage 2 wording), SETUP per provider preset with what each company holds, SETTINGS, MODERATION, upgrade notes saying bans and rooms are forgotten; **the test deploy steps** | docs | docs | 2.2 |
 | lead | Add `openid-client` and `oauth2-mock-server` to `package.json`; wire `index.js` files | lead | joining files | |
 
@@ -140,7 +140,7 @@ Side by side: 2.1, 2.2, 2.6, 2.7; then 2.3 and 2.4; then 2.5. Then the owner's t
 
 | # | Task | Owner | Files | Needs |
 | --- | --- | --- | --- | --- |
-| 3.1 | Migration step 3; moderator role and the full rights table; activity log | server A | `migrations.js`, `src/lib/rights.js`, `src/staff/roles.js`, `log.js`, tests | spec |
+| 3.1 | Migration step 3; moderator role and the full rights table; caps for every stage 3 action; activity log | server A | `migrations.js`, `src/lib/rights.js`, `src/staff/roles.js`, `log.js`, tests | spec |
 | 3.2 | Held chat (buffer, 5-second timer, sweep, hold setting, deletion slices; listens to the hub's "line delivered" event); full reports with evidence, handling, lapse | server B | `src/staff/held.js`, `src/staff/reports.js`, tests | spec formats (log and rights calls are fixed in the spec, so no wait on 3.1) |
 | 3.3 | Suspensions: set, lift, close connections, fingerprint block at sign-in; time-outs become logged suspensions | server A, after 3.1 | `src/staff/suspensions.js`; also `src/accounts/join.js`, `sessions.js`, `src/chat/kicks.js` | 3.1 |
 | 3.4 | Report dialogs; reports, member, log and usage pages for staff | web | `public/**`, `test/browser/**` | spec formats |
@@ -246,7 +246,7 @@ Items marked **Gate 2** need the owner's yes.
 16. **Invites are links members pass on themselves.**
 17. **Web addresses in posts and profiles are plain text in 1.0.**
 18. **One owner-run test deploy in stage 2** (agreed), which now also needs a provider registration; **a second in stage 7** is asked for. **Gate 2**
-19. **Changing provider later moves accounts by matching verified email**, only while the owner switches it on. **Gate 2**
+19. **Changing provider later does not carry accounts over in 1.0**, and **the owner role is claimed with a one-time setup code** kept as a Worker secret, not by an email. Both because a provider's "verified email" is not always proof. **Gate 2**
 20. **One runtime dependency** (`openid-client`) where the kit had none.
 21. **More decision records than the prompt lists** (0003, 0008 to 0013); limits are enforced in the object, not by Cloudflare's rate limiting.
 22. `package.json` goes to 0.1.0 and Node 22.12; other companies' names and emoji icons go in stage 1.
@@ -269,18 +269,38 @@ An agent run is one subagent given one task. There is no measured baseline; any 
 
 ## 11. Parked ideas (for the lead to put in `LATER.md`)
 
-Our own passkey step (`@simplewebauthn/server`, 25 packages); GitHub, Microsoft and Neon Auth presets; two providers on one site; deleting the provider's record automatically through its API; links and light formatting in posts; settings edited from an owner page; site name in the raw page title; a list of signed-in devices; saved away messages; chat hold longer than 2 hours; boards moved to D1; board-specific moderators; offline instant messages.
+Our own passkey step (`@simplewebauthn/server`, 25 packages); a safe provider move (sign in with old and new provider in one sitting); storing room visits so a report can be made after closing the tab; GitHub, Microsoft and Neon Auth presets; two providers on one site; deleting the provider's record automatically through its API; links and light formatting in posts; settings edited from an owner page; site name in the raw page title; a list of signed-in devices; saved away messages; chat hold longer than 2 hours; boards moved to D1; board-specific moderators; offline instant messages.
 
 ## 12. Questions for the owner at Gate 2
 
 Each is something only the owner can decide. Recommendation and cost are given.
 
 1. **No passkeys of ours in 1.0?** Recommended: agree. Members can still use a passkey at Google or their provider. Cost of saying no: 25 more packages and about two more agent runs and one review in stage 2.
-2. **Which provider will you register for the stage 2 test deploy?** Recommended: Google (no middleman, about 15 minutes in Google Cloud), plus a free Logto or Kinde account if you want one of those called "tested". Cost: your time; each preset nobody tries stays labelled "untested".
+2. **Which provider will you register for the stage 2 test deploy?** Recommended: Google (no middleman; it has the most setup screens and we have not timed them), plus a free Logto or Kinde account if you want one of those called "tested". Cost: your time; each preset nobody tries stays labelled "untested".
 3. **A second real deploy in stage 7** for the scripted day? Recommended: yes. Cost: about an hour of yours; without it the "how many people can the free plan support" answer is an estimate.
-4. **May these outlive a deleted account?** Text already copied into a report; a suspended person's ID and email fingerprints; a staff member's name on their own actions (DATA.md leftovers 2 to 4). Recommended: yes. Cost of no: deleting an account wipes evidence and undoes a suspension.
+4. **May these outlive a deleted account?** (a) Text already copied into a report: until the report lapses, at most 90 days open plus 90 closed. (b) A suspended person's ID and email fingerprints: until 90 days after the suspension ends, and **for as long as the site runs if the suspension has no end date and is never lifted**. (c) A former moderator's or owner's screen name on the activity log of their own actions: at most 180 days; nowhere else. (DATA.md leftovers 2 to 4.) Recommended: yes to all three. Cost of no: deleting an account wipes evidence, undoes a suspension, and leaves log lines with no name.
 5. **An owner's "remove at the provider" list**, holding a deleted member's provider ID for up to 30 days (leftover 5)? Recommended: yes. Cost of no: the person's record stays at Kinde or Logto unless they ask the owner themselves.
 6. **Cap chat hold at 2 hours** instead of 24? Recommended: yes. Cost: no evidence for reports made later than that; benefit: far less private text on hand and smaller sums.
-7. **Moving accounts by verified email when an owner changes provider**, switched on by the owner for the changeover? Recommended: yes. Cost of no: after a provider change every member starts a new account.
+7. **No moving of accounts when an owner changes provider, in 1.0?** The only way to move them without the old provider's help is to match emails. That trusts the new provider's word, and some providers show an email as verified when the person no longer controls it (Google does this for addresses outside Gmail and Workspace). Anyone the new provider wrongly vouched for could take over a member's account, or the owner's. Recommended: agree, no move. Cost: after a provider change every member starts a new account with a new screen name (old names free up 30 days after the owner removes the old accounts).
+8. **The owner role is claimed with a one-time setup code**, a long random secret you save in Cloudflare, instead of naming your email? Recommended: yes, for the same reason as question 7. Cost: one more setup step, and anyone you show the unused code to could take the site.
+
+One thing to know, not a question: Google cannot be made to ask for a password again, so on a Google site someone at a member's unlocked browser could delete that member's account. Kinde and Logto may be able to prevent this; we find out at the test deploy.
 
 Decided by us unless you object: hold time may be set to 0; every member may make invites (3 unused at a time); chat pauses when the day's writes are nearly gone; the other proposed times at the top of DATA.md.
+
+## 13. Open items for the stage specs
+
+Each was raised in the second spec check and is settled by the spec named, not here.
+
+| Item | Finding | Stage spec |
+| --- | --- | --- |
+| How the chosen pretend person reaches the mock provider (`login_hint` or a local setter) | 109 | 2 |
+| Per preset: does it honour `max_age`? What the delete screen says where it does not | 103 | 2, after the test deploy |
+| The exact short codes and wording for each `notice.html` case | 108 | 2 |
+| What a timed-out member sees, and the owner's "lift" control | 114 | 2 |
+| The full list of capped actions and rights for the stage, with the "no action without a cap" test | 115 | every stage, first server task |
+| Provider table claims marked "not checked" confirmed against each provider's privacy page | 122 | 2 (docs) |
+| Lower-case email rule covered by a test | 119 | 2, 3 |
+| Reporting after leaving a room: only while still connected. Confirm that is acceptable or store visits | 111 | 3 |
+| Owner guide: a report about the only owner cannot be handled on the site | 123 | 3 |
+| Read a real Cloudflare log to confirm no addresses are kept | 2 (first check) | 2 test deploy |

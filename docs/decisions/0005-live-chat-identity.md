@@ -23,7 +23,7 @@ Option 1.
 1. `Origin` missing, `null`, or failing the rule in 0006: the Worker answers `403`. Our own pages never cause this, so no reason is needed. The object is not woken.
 2. No session cookie: the Worker itself accepts the connection, sends `{ "type": "signedOut" }`, and closes with code 4001. The object is not woken.
 3. Otherwise the object looks up the session hash. Unknown or lapsed: accept, send `signedOut`, close 4001.
-4. Good session: accept, and attach only member ID, session ID, room, recent send times and recently left rooms. Screen name and role are read from the member's row.
+4. Good session: accept, and attach only member ID, session ID, room with the time joined, recent send times, and the last three rooms left with join and leave times. Screen name and role are read from the member's row.
 
 A suspended member has no session (suspension deletes them), so they see "signed out"; when they sign in again the provider callback shows the suspension notice (0002).
 
@@ -42,6 +42,7 @@ A suspended member has no session (suspension deletes them), so they see "signed
 | Sign out everywhere, account deleted | Closes all the member's connections, code 4001 |
 | Suspended | Sends the reason and end date, closes all the member's connections with 4003, deletes their sessions |
 | Session reaches 30 days | The daily clean-up deletes it and closes its connections, 4001 |
+| Timed out for 24 hours (three kicks; stage 2) | Stays signed in and connected; every room and instant-message action is refused with the end time; account page and deletion still work. An owner can lift it |
 | Role changed | Nothing to close; the next action reads the new role |
 | Screen name changed | The room is told; lists refresh |
 
@@ -53,7 +54,8 @@ A suspended member has no session (suspension deletes them), so they see "signed
 
 - A script on another site cannot open a member's chat: the cookie is not sent and the `Origin` check fails.
 - A program that is not a browser can send any `Origin` but has no victim's cookie.
-- Tests must send `Origin` and `Cookie` headers from Node. The cookie header was measured working in Node 22 (`research/testing.md`); the test helper adds `Origin` the same way. From stage 1 all existing tests connect through that helper (0009).
+- Tests send `Origin` and `Cookie` headers from Node. Node 22's `WebSocket` sent both in the spec-checker's probe (measured, `reviews/phase-b-spec-check-2.md`). From stage 1 all existing tests connect through one helper (0009).
+- The "recently left rooms" list lives on the connection, so the right to report a room after leaving it (0008) lasts only while that connection stays open. Closing the tab ends it. Stated as a limit; storing visits would cost a row per join.
 - "5 connections per network address" goes in stage 2; "3 per member" replaces it.
 
 ## Revisit when

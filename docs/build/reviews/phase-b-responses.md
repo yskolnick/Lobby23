@@ -71,3 +71,36 @@ By the architect, 2026-12-28. One line per finding in `phase-b-spec-check.md`. "
 - **12 / THREATS 3.5:** three colluding members can still time out an ordinary member for a day. It stands because it is today's behaviour and gives rooms a remedy when no staff are online; staff can lift it and see who voted.
 - **9:** the provider move matches on email. It stands as an owner-switched exception and is Gate 2 question 7.
 - **37:** depends on Node accepting an `Origin` header; first thing tried in stage 1.
+
+## Second spec check (findings 101 onward)
+
+| # | Answer | Where |
+| --- | --- | --- |
+| 101 | Fixed. No email grants anything. The owner role is claimed with a one-time setup code (Worker secret `OWNER_SETUP_CODE`), then belongs to the account by issuer + subject; `OWNER_EMAIL` is gone. The provider move is dropped from 1.0. Gate 2 question 7 states the risk; question 8 asks about the setup code | 0002, 0006, 0010, THREATS 1.4, 1.5, 1.12, 4.4, PLAN 12 |
+| 102 | Fixed. Sign-in keys and secrets count as unfinished only from stage 2; stage 1 has a test with the default file on a non-local host | 0006, PLAN 1.3, 2.2 |
+| 103 | Fixed in design, part open. The deleted account is the one just proven and must equal the session's member; `max_age` of 5 minutes is passed to the library where supported; the posts choice is in the cookie. Google cannot force a fresh sign-in: stated as a residual and told to the owner. Per-preset support is a stage 2 item | 0002, 0004, DATA.md, THREATS 1.7, PLAN 13 |
+| 104 | Fixed. Page limits are kept in memory and write nothing. Sample day about 13,500 rows; one member at every cap about 900 | 0011, PLAN 3 |
+| 105 | Fixed. The save's own row does not count as unsaved, so no new timer; test that the object sleeps. Reads are an estimate, low by at most 17%, with cut-offs moved to 60% and 75%. Most saves in a day: 3,380 | 0011, THREATS 5.3, PLAN 3 |
+| 106 | Fixed. Sign-ins are counted in a stored limit row | 0004, 0011 |
+| 107 | Fixed. The callback is the one named GET exception, guarded by the sign-in cookie and matching `state`; the test names it | 0002, 0004, THREATS 2.1 |
+| 108 | Fixed in outline: one `notice.html` and a table of cases. Exact codes and wording: stage 2 spec | 0002, 0013, PLAN 13 |
+| 109 | Fixed in outline: the mock is started with a hook that sets a chosen pretend person with a verified email; a local "sign in as" list. The mechanism is the first thing stage 2 settles | 0002, 0009, PLAN 2.2, 13 |
+| 110 | Fixed. One answer: deletion jobs run while resting and stop only in the day's last 1,000 rows | 0011, DATA.md, THREATS 5.8 |
+| 111 | Partly. Join and leave times are now on the connection. Reporting after leaving works only while connected: stated as a limit, to be confirmed in the stage 3 spec | 0005, DATA.md, PLAN 13 |
+| 112 | Gone with the provider move | 0002 |
+| 113 | Fixed. Staff names stay only on the activity log, at most 180 days; on reports and suspensions they become "former staff". README wording and question 4 give each time, including "as long as the site runs" for an unlifted suspension | DATA.md, PLAN 12 |
+| 114 | Fixed. Row for a timed-out member; an owner can lift it in stage 2; the stage 2 rejoin gap is stated. Screens: stage 2 spec | 0005, 0010, THREATS 3.5, PLAN 13 |
+| 115 | Fixed. Caps added for votes, kicks, own-post removal, staff actions, setup-code tries; the first server task of each stage owns rights and caps | 0010, 0011, PLAN 2.1, 3.1, 13 |
+| 116 | Fixed. The first transaction touches only rows keyed by the member; blanking in reports and logs is in the job | 0011, DATA.md, THREATS 5.8 |
+| 117 | Fixed. Wording corrected; both made-up-cookie cases are in the 5.1 test | 0011, THREATS 5.1 |
+| 118 | Fixed. The row ceiling may not be set below 40,000 (reads 1,000,000), so the cut-offs keep their order | 0006, 0011 |
+| 119 | Fixed. Emails are stored and fingerprinted lower-cased and trimmed; no email comparison grants anything now | 0002, DATA.md |
+| 120 | Fixed. "Fewer than 350" | THREATS 5.4 |
+| 121 | Fixed. 3% in both; a board post is 4 rows | 0001, PLAN 3 |
+| 122 | Fixed. Unsourced claims are reworded as "not checked", for the docs-writer to confirm in stage 2; the 15-minute figure for Google is removed | DATA.md, PLAN 12, 13 |
+| 123 | Fixed. Said in 0010 and in the "not defended" list | 0010, THREATS |
+| 124 | Fixed. The one-page sentence now says room names have no report until stage 2 | PLAN |
+| 125 | Fixed. Both facts are marked closed | 0005, 0009, 0012, PLAN 4 |
+
+Earlier findings that were partly closed: 4 (reads: bounded estimate, see 105), 9 (see 101), 14 (see 113). Also recorded: every join answer in the sign-in cookie is checked again at the callback (0002, 0004).
+

@@ -30,19 +30,22 @@ Option 1. One function, `can(actor, action, target)`, in `src/lib/rights.js`, is
 | See a member's join date and who invited them | own | yes | yes | 3 |
 | Read the activity log | no | yes, except lines about staff | yes | 3 |
 | Make or remove moderators | no | no | yes | 3 |
-| Make another owner, step down | no | no | yes; not the last owner, and not while `OWNER_EMAIL` names them | 3 |
+| Make another owner, step down | no | no | yes; not the last owner | 3 |
+| Lift an automatic 24-hour time-out | no | yes | yes | 2 (owner), 3 |
+| Claim ownership with the setup code (0002) | yes | yes | n/a | 2 |
 
 Further rules:
 
 - **Staff cannot be kicked or timed out.** Report-votes and host kicks have no effect on a moderator or owner, in any room. So no group of members can lock out the only owner. Staff who misbehave are dealt with by an owner.
-- **The automatic rules** (kept from today): three members' votes in a room kick someone from that room for 15 minutes; three kicks in 24 hours bring a 24-hour **time-out** from the whole site. In stage 2 the time-out is its own row with an end time (DATA.md). From stage 3 it is a logged 24-hour suspension set by "the site", which any staff member can lift.
-- Staff cannot act on themselves. Reports about staff are seen and handled by owners only; the reported moderator cannot see the report or the log lines about it.
+- **The automatic rules** (kept from today): three members' votes in a room kick someone from that room for 15 minutes; three kicks in 24 hours bring a 24-hour **time-out** from the whole site. In stage 2 the time-out is its own row with an end time (DATA.md), and an owner can lift it. From stage 3 it is a logged 24-hour suspension set by "the site", which any staff member can lift.
+- Staff cannot act on themselves. Reports about staff are seen and handled by owners only; the reported moderator cannot see the report or the log lines about it. A report about the **only** owner can be handled by nobody: it closes itself after 90 days, and the reporter's remedy is the site's contact address. The owner guide says so.
 - Every staff action writes a log line in the same transaction as the action. Log lines cannot be edited or deleted in the site; they lapse after 180 days. Opening a report's evidence is logged.
 - No role can browse held chat or instant messages (0008).
-- `OWNER_EMAIL` is the only thing outside the site that grants a role (0002).
+- The one-time setup code is the only thing outside the site that grants a role (0002). No email does.
+- `rights.js` and the list of capped actions (0011) are extended by the first server task of each stage, which PLAN.md names. Every action that writes, including votes, kicks, staff actions and removing one's own posts, has a daily cap.
 - When an owner removes someone's account, their board posts stay as "former member" unless the owner chooses to delete them too. A member deleting their own account makes that choice themselves (Gate 1 decision 6a).
 
-**Stage 2** has members and owners only. The owner can see a plain list of reports about screen names and room names, close a room, and remove a member. That gives stored names their report and removal path from the first stage that stores them (rule 3).
+**Stage 2** has members and owners only. The owner can see a plain list of reports about screen names and room names, close a room, and remove a member. That gives stored names a report and removal path from stage 2 (room names exist today and in stage 1 without one). In stage 2 there are no suspensions yet: a removed member can rejoin at once on an open site, or with a new invite; stage 3 closes that.
 
 ## Consequences
 

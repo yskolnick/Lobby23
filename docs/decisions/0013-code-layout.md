@@ -34,7 +34,7 @@ src/store/               db.js (all SQL, the meter), migrations.js,
                          schedule.js (the one alarm), jobs.js
 src/lib/                 clock.js, text.js, ids.js, limits.js, rights.js, log.js
 src/chat/                rooms.js, lines.js, im.js, kicks.js             (today's code, moved)
-src/accounts/            stage 2: members, sessions, invites, joining, deletion, provider move
+src/accounts/            stage 2: members, sessions, invites, joining, setup code, deletion
 src/staff/               stage 2: reports (names, rooms); stage 3: held lines, suspensions, roles, log
 src/buddies/             stage 4
 src/boards/              stage 5
@@ -49,7 +49,7 @@ src/profiles/            stage 6
 
 ```
 public/index.html, public/js/main.js   the one page and its wiring     web-builder (only one works at a time)
-public/joined.html, suspended.html     small static pages the sign-in callback lands on
+public/notice.html                     the one static page the sign-in callback lands on (0002)
 public/site.json                       settings (0006)                 lead joins
 public/_headers, favicon.ico
 public/css/                            base.css, theme.css, one file per feature

@@ -11,16 +11,17 @@ Covers all seven stages. Retention times are the owner's Gate 1 decisions (`DECI
 - "Staff" means moderators and owners. "Lapsed" rows are removed by the daily clean-up, so can outlive their time by up to a day; held chat goes within 5 minutes (0008). If the site passes Cloudflare's daily limit, nothing can be erased until it is back, at the latest just after midnight UTC.
 - "Fingerprint" means a SHA-256 hash. Someone holding the database who already guesses an email could confirm it against a fingerprint.
 - Table and field names are for builders; stage specs fix the final names. Text keys use `WITHOUT ROWID` tables (0001).
+- Emails are stored lower-cased and trimmed, and fingerprints are made from that form.
 - Proposed times not set at Gate 1: invites good for 7 days and their record removed 30 days later; daily totals 30 days; one screen-name change per 30 days; an unhandled report closes itself after 90 days; the owner's "remove at the provider" list 30 days; chat hold at most 2 hours.
 
 ## What the sign-in provider holds (outside the site)
 
-Documented by each provider, not tested by us (`research/provider-sign-in.md`).
+From `research/provider-sign-in.md` and `hosted-sign-in.md` where they cover it; anything marked "not checked" must be confirmed by the docs-writer against the provider's own privacy page before the stage 2 setup guide ships.
 
 | Site's provider | Which company holds what | Removing it |
 | --- | --- | --- |
-| Google | Google already holds the member's Google account. Google learns that the account signed in to this site and when, and lists the site under the account's connected apps. The site receives Google's ID for the member and their email | The member removes the site in their Google account. Nothing for the owner to delete |
-| Kinde | Kinde, in the site owner's Kinde account and chosen region: at least the member's email, a user record and sign-in history. Kinde sends the sign-in code emails | The owner deletes the user in Kinde. How long Kinde's backups keep it is not known |
+| Google | Google already holds the member's Google account. We expect, but have not checked, that Google records the sign-in to this site against that account and lets the member remove the site there. The site receives Google's ID for the member and their email | Nothing of the site's is stored at Google for the owner to delete; the member manages their own Google account |
+| Kinde | Kinde, in the site owner's Kinde account and chosen region: at least the member's email and a user record; what else (such as sign-in history) was not checked. Kinde sends the sign-in code emails | The owner deletes the user in Kinde. How long Kinde's backups keep it is not known |
 | Logto Cloud | Logto, in the owner's tenant and chosen region: the same kinds of data. Logto sends the code emails | The owner deletes the user in Logto. Backup time not known |
 | Any other provider | Whatever that provider keeps. The owner must say so in the site's privacy text | As that provider allows |
 
@@ -30,7 +31,7 @@ Documented by each provider, not tested by us (`research/provider-sign-in.md`).
 | --- | --- | --- | --- | --- | --- |
 | `userRooms` | room ID, name, topic, **host's network address** | Member-made rooms; host may kick | Name, topic: everyone | Until the room empties | Stage 1: moved into a table unchanged. Stage 2: address rows deleted; host becomes a member |
 | `mod` | **network addresses** with kick, strike and ban times; report-votes with reported name and reporter's address | Vote-kick, lock-outs, 24-hour bans | Nobody | 10 min, 15 min, 24 h | Stage 1: moved into a table unchanged. Stage 2: all deleted (0007) |
-| On each connection | screen name, room, network address, recent send times | Run the chat | Name: everyone | Until disconnect | Stage 2: member ID, session ID, room, send times, recently left rooms. No address |
+| On each connection | screen name, room, network address, recent send times | Run the chat | Name: everyone | Until disconnect | Stage 2: member ID, session ID, room and time joined, send times, the last three rooms left with join and leave times, page-read counts. No address |
 | Cloudflare request logs (on today) | request headers, which can include the network address | Cloudflare's default | The owner, in Cloudflare | 7 days | Stage 1: turned off |
 | Browser `localStorage` | `lobby23-sound` | Remember the sound choice | That browser | Until cleared | Stays |
 
@@ -50,7 +51,7 @@ Documented by each provider, not tested by us (`research/provider-sign-in.md`).
 | --- | --- | --- | --- | --- | --- |
 | `members` | member ID (random) | Tie things together | Nobody | Until deletion | Row deleted |
 | | provider's issuer and its ID for the person (subject) | Recognise the person at sign-in; the account's key (0002) | Nobody | Until deletion | Deleted (see `provider_removals`) |
-| | email, as the provider last reported it verified | The owner's way to reach a member; the `OWNER_EMAIL` rule; moving provider | The member; owners. Not moderators | Until deletion | Deleted |
+| | email, as the provider last reported it verified | The owner's way to reach a member. It grants nothing and is never used to find an account | The member; owners. Not moderators | Until deletion | Deleted |
 | | screen name and its lower-case form | Shown everywhere; unique | Everyone signed in | Until deletion or change | Deleted; goes to `held_names` |
 | | date the name last changed | One change per 30 days | The member | Until deletion | Deleted |
 | | role | Rights (0010) | Everyone signed in sees a staff badge | Until deletion | Deleted |
@@ -59,6 +60,7 @@ Documented by each provider, not tested by us (`research/provider-sign-in.md`).
 | | rules version accepted and date | Show the rules were accepted; ask again when they change | The member; owners | Until deletion | Deleted |
 | | invited by (member ID) | Trace invite abuse | Staff | Until either is deleted | Deleted; blanked on those they invited |
 | `held_names` | lower-case screen name, until-date | Stop someone posing as a member who left or renamed | Nobody | 30 days | **Stays** (allowed leftover 1) |
+| `meta` | SHA-256 of each setup code already used | A setup code must work once (0002) | Nobody | Always | Not personal |
 | `sessions` | SHA-256 of the session token, member ID, date made, end date | Know the browser is signed in (0004) | The member sees a count | 30 days from sign-in | Deleted |
 | `invites` | SHA-256 of the code, made by, date, expiry (7 days), date used, revoked date | Invite links; tracing | The maker; staff | 30 days after used, revoked or lapsed | Unused ones deleted; used ones lose the maker |
 | `limits` | member ID, action, day, count | Daily limits that survive sleep (0011) | Nobody | Until the day after | Deleted |
@@ -66,9 +68,9 @@ Documented by each provider, not tested by us (`research/provider-sign-in.md`).
 | `room_marks` | member ID, room, kind (kick, strike, vote with the voter's member ID, time-out with end time), time | Vote-kick, lock-outs, 24-hour time-outs, per member | Nobody | 10 min, 15 min, 24 h as today | Deleted, as target and as voter |
 | `reports` (first, simple form) | date; kind (screen name, room name); reporter's member ID and name; reported member or room; **a copy of the name or room name and topic reported**; status; who handled it; date closed | Give stored names a report path (rule 3) | Owners | 90 days after closing; closes itself after 90 days open | Reporter or reported deletes: ID blanked, name shown as "former member"; the copied text stays (allowed leftover 2) |
 | `provider_removals` | issuer and the provider's ID for a deleted member, date | So the owner can delete the person's record at Kinde, Logto or another provider. Not written on Google sites | Owners | Until the owner ticks it off, at most 30 days | **Written at deletion** (allowed leftover 5; Gate 2 question) |
-| `jobs` | member's internal ID, what is left to wipe | Finish a deletion in slices | Nobody | Minutes; at most until the site is back from "resting" | Allowed leftover 6 |
+| `jobs` | member's internal ID, what is left to wipe | Finish a deletion in slices | Nobody | Usually minutes; runs while the site is resting; at most until just after the next midnight UTC | Allowed leftover 6 |
 | Cookie `__Host-lobby23` | session token | Stay signed in | Sent only to the site; scripts cannot read it | 30 days | Removed at sign-out and deletion |
-| Cookie `__Host-lobby23-signin` | the sign-in library's one-time values; what the person is doing; join answers (screen name, 18+ tick, rules accepted, invite code) | Carry a sign-in through the trip to the provider without writing rows | Same | 10 minutes | Lapses |
+| Cookie `__Host-lobby23-signin` | the sign-in library's one-time values; what the person is doing; their answers (screen name, 18+ tick, rules version, invite or setup code; for deletion the posts choice and member ID) | Carry a sign-in through the trip to the provider without writing rows | Same | 10 minutes | Lapses |
 
 Not stored by us from stage 2: network addresses in any form, browser details, chat lines, instant messages, last-seen times, passwords, sign-in codes or links.
 
@@ -80,8 +82,8 @@ Not stored by us from stage 2: network addresses in any form, browser details, c
 | `reports` (full form) | adds kinds: room chat, instant messages (later: away message, post, topic, profile); where; reason picked | The report | Staff. Reports about staff: owners only | 90 days after closing | As stage 2 |
 | | reporter's note (up to 500 characters) | Tell staff what happened | Same | Same | Reporter deletes: **note erased** |
 | | evidence: up to 50 copied lines (time, name as shown, text), or the copied text of whatever was reported | Verified evidence | Same; each opening is logged | Same | **Stays until the report lapses**, names shown as "former member" (allowed leftover 2) |
-| | status, outcome, who handled it (ID and name), date closed | Track the work | Same | Same | Handler deletes: ID blanked, name stays (allowed leftover 4) |
-| `suspensions` | member ID; fingerprints of the provider ID and of the email; who set it (ID and name, or "the site" for automatic 24-hour ones); reason picked and staff note; start; end or "until lifted"; lifted date and by whom; report ID | Enforce it; stop the same person rejoining | The member sees reason and end date; staff see all | 90 days after it ends or is lifted. **One set "until lifted" and never lifted is kept without end** | Member ID deleted; **fingerprints, reason, note and dates stay** for the time left (allowed leftover 3). Staff who set it: ID blanked, name stays (4) |
+| | status, outcome, who handled it (ID and name), date closed | Track the work | Same | Same | Handler deletes: ID and name blanked to "former staff" |
+| `suspensions` | member ID; fingerprints of the provider ID and of the email; who set it (ID and name, or "the site" for automatic 24-hour ones); reason picked and staff note; start; end or "until lifted"; lifted date and by whom; report ID | Enforce it; stop the same person rejoining | The member sees reason and end date; staff see all | 90 days after it ends or is lifted. **One set "until lifted" and never lifted is kept without end** | Member ID deleted; **fingerprints, reason, note and dates stay** for the time left (allowed leftover 3). Staff who set it deletes: ID and name blanked to "former staff" |
 | `activity_log` | date, action, staff member's ID and name, target's ID and name, report ID, short fixed detail (never message text) | Owner oversight | Staff; lines about staff: owners only | 180 days | Target deletes: blanked to "former member". Staff member deletes: ID blanked, **name stays** (4) |
 | `members` | role may be moderator | Rights | Badge: everyone signed in | Until deletion | Deleted |
 
@@ -121,16 +123,16 @@ No new stored data. The upgrade guide tells owners how to export with Cloudflare
 
 ## Account deletion: what happens, and the allowed leftovers
 
-**At once, in one transaction:** member row (provider ID, email, name, dates, role), sessions, invites not yet used, limits, buddy and block rows both ways, room marks, profile; the name goes to `held_names`; references in reports, logs, rooms and "invited by" are blanked. From that moment the member's posts (if they chose deletion) are not shown and their held chat lines cannot be copied.
+**At once, in one transaction** (bounded: only rows keyed by the member): member row (provider ID, email, name, dates, role), sessions, invites not yet used, limits, buddy and block rows both ways, room marks, profile; the name goes to `held_names`. From that moment anything still pointing at the member's internal ID shows "former member", their posts (if they chose deletion) are not shown, and their held chat lines cannot be copied.
 
-**Within minutes, by a job:** their held chat lines are cut out; posts are blanked or erased by their choice. If the site is "resting" this finishes when it is back.
+**Then, by a job in slices:** the internal ID is blanked in reports, log lines, rooms and "invited by"; held chat lines are cut out; posts are blanked or erased by their choice. Usually minutes. The job keeps running while the site is "resting" and waits only if the day's last 1,000 rows are reached, so at the latest it finishes just after the next midnight UTC.
 
 **Allowed leftovers** (the delete-account test, 0009, passes only if nothing else remains):
 
 1. The screen name in `held_names`, 30 days.
 2. Text of theirs already copied into a report, shown as from "former member", until the report lapses (up to 90 days after closing).
-3. If they were suspended: fingerprints of their provider ID and email, with the reason, staff note and dates, until 90 days after the suspension ends; without end if it was "until lifted" and never lifted.
-4. If they were staff: their screen name (not ID) on their own log lines, and on reports and suspensions they handled, for the life of those records (up to 180 days for the log).
+3. If they were suspended: fingerprints of their provider ID and email, with the reason, staff note and dates, until 90 days after the suspension ends. **If the suspension was "until lifted" and is never lifted, these stay for as long as the site runs.**
+4. If they were staff: their screen name (not ID) on their own activity-log lines, for at most 180 days. On reports and suspensions they handled, their name becomes "former staff".
 5. On sites not using Google: the provider's ID for them on the owner's "remove at the provider" list, at most 30 days.
 6. Their internal ID in a `jobs` row until the wipe finishes.
 
@@ -181,7 +183,7 @@ Leftovers 2 to 5 go beyond Gate 1's "removed at once; screen name held 30 days" 
 >
 > **What Cloudflare holds.** Cloudflare carries every request to the site. As shipped, its per-request logs are off. Cloudflare can restore the site's database to any moment in the past 30 days, and the owner could ask it to. So when this page says "removed", it means removed from the live site; a recoverable copy can exist for up to 30 days more.
 >
-> **Deleting your account** removes everything in "What this site stores" at once. What stays: your screen name is held for 30 days so nobody can pretend to be you; a name of yours that someone reported stays in that report until it is removed. Your record at {provider} is separate: [Google sites: remove this site under "connected apps" in your Google account.] [Other sites: the owner is shown your {provider} ID for up to 30 days so they can delete your record there; you can also ask them at {contact}.]
+> **Deleting your account** removes everything in "What this site stores" from the live site: your account, email and lists at once, and the rest within minutes (at the latest the next day if the site has hit its daily limit; nothing of yours is shown meanwhile). What stays: your screen name is held for 30 days so nobody can pretend to be you; a name of yours that someone reported stays in that report until it is removed. Your record at {provider} is separate: [Google sites: remove this site under "connected apps" in your Google account.] [Other sites: the owner is shown your {provider} ID for up to 30 days so they can delete your record there; you can also ask them at {contact}.]
 
 ### After stage 3
 
@@ -199,7 +201,7 @@ In "Your account" change "a member or an owner" to "a member, a moderator or an 
 
 Replace "What stays: …" in the "Deleting your account" paragraph with:
 
-> Your lines in held chat are cut out within minutes. These things stay, for safety: your screen name, held for 30 days; anything of yours already copied into a report, marked "former member", until that report is removed (your own note on a report you filed is erased); if you were suspended, fingerprints of your {provider} ID and email with the reason and dates, until 90 days after the suspension ends, so that deleting and rejoining does not undo it; and if you were a moderator or owner, your screen name on the record of what you did, for up to 180 days.
+> Your lines in held chat are cut out within minutes. These things stay, for safety: your screen name, held for 30 days; anything of yours already copied into a report, marked "former member", until that report is removed (your own note on a report you filed is erased); if you were suspended, fingerprints of your {provider} ID and email with the reason and dates, until 90 days after the suspension ends (for a suspension with no end date that is never lifted, for as long as the site runs), so that deleting and rejoining does not undo it; and if you were a moderator or owner, your screen name on the activity log of what you did, for at most 180 days.
 
 ### After stage 4
 

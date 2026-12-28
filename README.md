@@ -12,7 +12,7 @@ Anonymous drop-in chat rooms, old-school AOL style.
 - Rooms cap at 23 people (the classic AOL limit). Basic spam rate-limiting built in.
 - **Free, forever** — runs entirely on Cloudflare's free plan and sleeps when idle. No accounts, no database, no bills.
 
-To run it, see the setup guide.
+**Status:** there is no live site at the moment. To run it, see [Run it](#run-it) for a local copy or [docs/SETUP.md](docs/SETUP.md) to deploy your own.
 
 ## Handing it off
 

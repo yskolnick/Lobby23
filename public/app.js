@@ -164,7 +164,7 @@
     state.host = false;
     el.messages.replaceChildren();
     el.chatTitle.textContent = 'Pick a room to start chatting';
-    el.topic.textContent = "Rooms are anonymous. Nothing is saved — when you leave, it's gone.";
+    el.topic.textContent = "No sign-up needed. Messages aren't saved — when you leave, they're gone.";
     el.leave.hidden = true;
     el.input.disabled = true;
     el.send.disabled = true;

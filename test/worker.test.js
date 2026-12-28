@@ -1,15 +1,20 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 
 // Runs the real Worker in wrangler's local runtime and talks to it over WebSockets.
 const PORT = 8799;
 const ROOM_CAPACITY = 23;
 let wrangler;
 const clients = [];
+// Fresh storage each run, so kicks and bans from the last run don't carry over.
+const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobby23-test-'));
 
 before(async () => {
-  wrangler = spawn('node_modules/.bin/wrangler', ['dev', '--port', String(PORT), '--log-level', 'error', '--var', 'TRUST_TEST_IP:1'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  wrangler = spawn('node_modules/.bin/wrangler', ['dev', '--port', String(PORT), '--log-level', 'error', '--persist-to', stateDir, '--var', 'TRUST_TEST_IP:1'], { stdio: ['ignore', 'pipe', 'pipe'] });
   for (let i = 0; i < 120; i++) {
     try {
       const res = await fetch(`http://localhost:${PORT}/`);

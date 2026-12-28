@@ -1,0 +1,306 @@
+/* Lobby23 look sample B: "Wire".
+   Every colour on the page comes from the variables below.
+   A site owner's settings file would set these (see docs/build/LOOK.md). */
+
+:root {
+  color-scheme: light;
+  --c-page: #f2efe4;        /* the screen behind everything */
+  --c-panel: #fbf9f1;       /* chat log and text fields */
+  --c-panel-alt: #e4e0d0;   /* hover rows, meter track, quiet bands */
+  --c-ink: #182019;         /* main text */
+  --c-ink-soft: #49554c;    /* times, hints, secondary text */
+  --c-line: #647067;        /* pane outlines, field outlines */
+  --c-accent: #0f5c4a;      /* selected row, main buttons, links */
+  --c-accent-ink: #ffffff;  /* text on the accent colour */
+  --c-me: #7a3d00;          /* your own screen name in chat */
+  --c-system: #2f5d1e;      /* "has entered the room" lines */
+  --c-online: #1d6b2f;
+  --c-away: #7a4b00;
+  --c-offline: #59635c;
+  --c-focus: #a0320f;       /* keyboard focus ring */
+  --c-bar: #182019;         /* top and bottom bars */
+  --c-bar-ink: #f2efe4;     /* text on the bars */
+}
+
+/* Dark set. Used when the visitor's device asks for dark,
+   or when the owner sets <html data-theme="dark">. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --c-page: #0f1417;
+    --c-panel: #151c20;
+    --c-panel-alt: #212b31;
+    --c-ink: #dbe4d6;
+    --c-ink-soft: #a3b0a4;
+    --c-line: #6c7b72;
+    --c-accent: #f3bb4d;
+    --c-accent-ink: #1a1200;
+    --c-me: #7dd3c8;
+    --c-system: #b4d48a;
+    --c-online: #8fd98f;
+    --c-away: #f3bb4d;
+    --c-offline: #9aa6a0;
+    --c-focus: #ffffff;
+    --c-bar: #dbe4d6;
+    --c-bar-ink: #0f1417;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-page: #0f1417;
+  --c-panel: #151c20;
+  --c-panel-alt: #212b31;
+  --c-ink: #dbe4d6;
+  --c-ink-soft: #a3b0a4;
+  --c-line: #6c7b72;
+  --c-accent: #f3bb4d;
+  --c-accent-ink: #1a1200;
+  --c-me: #7dd3c8;
+  --c-system: #b4d48a;
+  --c-online: #8fd98f;
+  --c-away: #f3bb4d;
+  --c-offline: #9aa6a0;
+  --c-focus: #ffffff;
+  --c-bar: #dbe4d6;
+  --c-bar-ink: #0f1417;
+}
+
+:root {
+  --f-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --row: 1.625rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 100%; }
+body {
+  margin: 0; min-height: 100vh;
+  display: flex; flex-direction: column;
+  background: var(--c-page); color: var(--c-ink);
+  font: 0.875rem/1.5 var(--f-mono);
+}
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font-size: inherit; font-weight: inherit; }
+ul, ol { list-style: none; }
+a { color: var(--c-accent); text-underline-offset: 0.2em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.skip { position: absolute; left: 0.5rem; top: -4rem; z-index: 5; background: var(--c-accent); color: var(--c-accent-ink); padding: 0.4rem 0.8rem; }
+.skip:focus { top: 0.5rem; }
+
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+/* ---------- Top bar: one solid line across the screen ---------- */
+.bar {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 0.5rem;
+  background: var(--c-bar); color: var(--c-bar-ink);
+  padding: 0 0.5rem;
+}
+.bar :focus-visible { outline-color: var(--c-bar-ink); outline-offset: 0; }
+.bar .site { font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; display: flex; }
+.bar .site a, .bar nav a {
+  display: flex; align-items: center; min-height: 2.25rem; padding: 0 0.7rem;
+  color: var(--c-bar-ink); text-decoration: none;
+}
+.bar .site a::after { content: ""; width: 0.6em; height: 1.1em; margin-left: 0.4em; background: var(--c-bar-ink); } /* a block cursor after the name */
+.bar nav ul { display: flex; flex-wrap: wrap; gap: 0 0.25rem; height: 100%; }
+.bar nav a { margin: 0.25rem 0 0; }
+.bar nav a:hover { text-decoration: underline; }
+.bar nav a[aria-current="page"] { background: var(--c-page); color: var(--c-ink); font-weight: 700; }
+.bar .whoami { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.3rem 0.2rem; }
+.bar .btn { background: transparent; color: var(--c-bar-ink); border-color: var(--c-bar-ink); }
+.bar .btn:hover { background: var(--c-bar-ink); color: var(--c-bar); }
+
+.foot {
+  display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem;
+  padding: 0.3rem 0.9rem; border-top: 1px solid var(--c-line);
+  color: var(--c-ink-soft); font-size: 0.8125rem;
+}
+.foot b { color: var(--c-ink); font-weight: 700; }
+
+/* ---------- Panes: one thin outline, with the title sitting on the line ---------- */
+.pane {
+  position: relative; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; gap: 0.5rem;
+  border: 1px solid var(--c-line);
+  padding: 1rem 0.7rem 0.7rem;
+  margin-top: 0.7rem;
+}
+.pane-h {
+  position: absolute; top: -0.8rem; left: 0.5rem; max-width: calc(100% - 1rem);
+  background: var(--c-page); padding: 0 0.4rem;
+  font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.pane-tools {
+  position: absolute; top: -0.95rem; right: 0.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--c-page); padding: 0 0.4rem; color: var(--c-ink-soft);
+  max-width: calc(100% - 1rem); flex-wrap: wrap; justify-content: flex-end;
+}
+.scroll { overflow-y: auto; min-height: 0; }
+
+/* ---------- Buttons and fields ---------- */
+.btn {
+  min-height: 1.875rem; padding: 0.1rem 0.7rem;
+  background: var(--c-page); color: var(--c-ink);
+  border: 1px solid var(--c-ink); border-radius: 0; cursor: pointer;
+}
+.btn:hover { background: var(--c-ink); color: var(--c-page); }
+.btn:active { transform: translate(1px, 1px); }
+.btn-main { background: var(--c-accent); color: var(--c-accent-ink); border-color: var(--c-accent); font-weight: 700; }
+.btn-main:hover { background: var(--c-ink); color: var(--c-page); border-color: var(--c-ink); }
+.btn-small { min-height: 1.625rem; padding: 0 0.5rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.field { display: flex; flex-direction: column; gap: 0.15rem; }
+.field > label { font-weight: 700; }
+.field > label::after { content: ":"; }
+input[type="text"], select, textarea {
+  width: 100%; min-height: 1.875rem; padding: 0.15rem 0.5rem;
+  background: var(--c-panel); color: var(--c-ink);
+  border: 1px solid var(--c-line); border-radius: 0;
+}
+textarea { resize: vertical; min-height: 4rem; }
+.hint { color: var(--c-ink-soft); font-size: 0.8125rem; }
+.check { display: flex; align-items: center; gap: 0.5rem; min-height: var(--row); }
+.check input { width: 1.5rem; height: 1.5rem; accent-color: var(--c-accent); flex: none; }
+
+/* ---------- Lists: fixed columns, the chosen row in solid colour ---------- */
+.rows a, .rows .row {
+  display: flex; align-items: center; gap: 0.5rem; width: 100%;
+  min-height: var(--row); padding: 0 0.4rem;
+  color: var(--c-ink); text-decoration: none;
+  background: none; border: 0; text-align: left;
+}
+.rows button.row, .rows a { cursor: pointer; }
+.rows a:hover, .rows button.row:hover { background: var(--c-panel-alt); }
+.rows .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rows .num { font-variant-numeric: tabular-nums; color: var(--c-ink-soft); white-space: nowrap; min-width: 3.2rem; text-align: right; }
+.rows .cur { width: 0.6rem; flex: none; }
+.rows a[aria-current] { background: var(--c-accent); color: var(--c-accent-ink); font-weight: 700; }
+.rows a[aria-current] .num { color: var(--c-accent-ink); }
+.rows a[aria-current] .cur::before { content: ">"; }
+.list-title { color: var(--c-ink-soft); padding: 0.5rem 0.4rem 0.1rem; display: flex; align-items: center; gap: 0.5rem; }
+.list-title::after { content: ""; flex: 1; border-top: 1px dashed var(--c-line); }
+.flag { font-size: 0.8125rem; white-space: nowrap; }
+.flag::before { content: "["; } .flag::after { content: "]"; }
+
+/* A 23-step meter. Decoration only: the number beside it says the same thing. */
+.meter {
+  flex: none; width: 5.75rem; height: 0.7rem;
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(0.25rem - 1px), var(--c-page) calc(0.25rem - 1px) 0.25rem),
+    linear-gradient(currentColor, currentColor) 0 0 / calc(var(--n) * 0.25rem) 100% no-repeat,
+    var(--c-panel-alt);
+}
+.rows a[aria-current] .meter {
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(0.25rem - 1px), var(--c-accent) calc(0.25rem - 1px) 0.25rem),
+    linear-gradient(currentColor, currentColor) 0 0 / calc(var(--n) * 0.25rem) 100% no-repeat;
+  outline: 1px solid currentColor; outline-offset: 1px;
+}
+.n2 { --n: 2; } .n3 { --n: 3; } .n4 { --n: 4; } .n5 { --n: 5; } .n7 { --n: 7; } .n9 { --n: 9; }
+.n12 { --n: 12; } .n15 { --n: 15; } .n23 { --n: 23; }
+
+/* ---------- Chat page layout ---------- */
+.screen { flex: 1; min-height: 0; display: grid; gap: 0.4rem 0.75rem; padding: 0.3rem 0.6rem 0.75rem; grid-template-columns: minmax(0, 1fr); }
+.topic { color: var(--c-ink-soft); }
+.topic b { color: var(--c-ink); }
+
+.log {
+  flex: 1; min-height: 9rem; max-height: 22.5rem; overflow-y: auto;
+  background: var(--c-panel); border: 1px solid var(--c-line);
+  padding: 0.3rem 0.5rem; overflow-wrap: anywhere;
+}
+.log p { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.6rem; }
+.log time { color: var(--c-ink-soft); font-variant-numeric: tabular-nums; }
+.log .who { font-weight: 700; }
+.log .txt { grid-column: 1 / -1; padding-left: 1rem; }
+.log .me .who { color: var(--c-me); }
+.log .sys { color: var(--c-system); }
+.log .sys .who { font-weight: 400; }
+.log .sys .txt { padding-left: 1rem; }
+.log-small { min-height: 6rem; max-height: 9.5rem; }
+
+.say { display: flex; gap: 0.4rem; align-items: flex-end; }
+.say .field { flex: 1; min-width: 0; }
+
+.people .you { color: var(--c-me); font-weight: 700; }
+.people .acts { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.2rem 0.4rem 0.4rem; }
+
+/* ---------- Status: the word is the mark ---------- */
+.st { flex: none; width: 3.2rem; font-weight: 700; }
+.st-on { color: var(--c-online); }
+.st-away { color: var(--c-away); }
+.st-off { color: var(--c-offline); font-weight: 400; }
+.st-on::before { content: "+ "; } .st-away::before { content: "~ "; } .st-off::before { content: "- "; }
+
+/* ---------- Buddy page ---------- */
+.group > summary {
+  cursor: pointer; min-height: var(--row); padding: 0 0.4rem;
+  display: flex; align-items: center; gap: 0.5rem; list-style: none;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::before { content: "[+]"; content: "[+]" / ""; letter-spacing: 0; }
+.group[open] > summary::before { content: "[-]"; content: "[-]" / ""; }
+.group > summary::after { content: ""; order: 2; flex: 1; border-top: 1px dashed var(--c-line); }
+.group > summary .num { order: 3; font-weight: 400; letter-spacing: 0; color: var(--c-ink-soft); }
+.group > summary:hover { background: var(--c-panel-alt); }
+.buddies { padding-bottom: 0.4rem; }
+.buddies .name { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.buddies .off .name { font-weight: 400; color: var(--c-ink-soft); }
+.buddies .row { flex-wrap: wrap; }
+.buddies .since { color: var(--c-ink-soft); font-size: 0.8125rem; }
+.note { margin: 0 0.4rem 0.3rem 4.1rem; color: var(--c-ink); border-left: 1px solid var(--c-away); padding-left: 0.5rem; }
+.status-line { border: 1px dashed var(--c-line); padding: 0.2rem 0.5rem; }
+.forms { display: grid; gap: 0.4rem 0.75rem; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
+.sound-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 0.75rem; }
+
+.only-narrow { display: inline-block; }
+.sr-narrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.meter { display: none; }
+
+/* ---------- Wider screens. Sizes are in em so large text falls back to one column. ---------- */
+@media (min-width: 34em) {
+  .log p { grid-template-columns: 3rem 9.5rem minmax(0, 1fr); }
+  .log .who { text-align: right; }
+  .log .txt, .log .sys .txt { grid-column: auto; padding-left: 0; }
+  .log-plain p { grid-template-columns: 3rem 1.6rem minmax(0, 1fr); }
+}
+@media (min-width: 46em) {
+  .screen { padding: 0.3rem 0.9rem 0.9rem; }
+  .screen-chat { grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "rooms room" "people im"; }
+  .screen-buddies { grid-template-columns: 23rem minmax(0, 1fr); align-items: start; }
+  .a-rooms { grid-area: rooms; } .a-room { grid-area: room; } .a-people { grid-area: people; } .a-im { grid-area: im; }
+  .only-narrow { display: none; }
+  .sr-narrow { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+@media (min-width: 70em) {
+  .screen-chat {
+    grid-template-columns: 23rem minmax(0, 1fr) 16rem;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "rooms room people" "rooms im im";
+  }
+  .meter { display: block; }
+  .forms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Fit the chat page to the window only when there is room for it. */
+@media (min-width: 70em) and (min-height: 38em) {
+  body.fit { height: 100vh; }
+  body.fit .log { max-height: none; }
+  body.fit .log-small { max-height: 7.5rem; min-height: 5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .log { scroll-behavior: smooth; }
+  .bar .site a::after { animation: blink 1.2s steps(1) 5; }  /* five blinks, then it rests */
+  @keyframes blink { 50% { opacity: 0; } }
+}
+@media (forced-colors: active) {
+  .rows a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .meter { display: none; }
+}

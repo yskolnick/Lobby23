@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- "Lobby23" is the site name from the owner's settings file. Every place it appears is marked data-setting="siteName". -->
+  <title>The Lobby · Chat · Lobby23</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="fit">
+  <a class="skip" href="#say-input">Skip to the message box</a>
+
+  <header class="bar">
+    <p class="site"><a href="chat.html" data-setting="siteName">Lobby23</a></p>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="chat.html" aria-current="page">Chat</a></li>
+        <li><a href="buddies.html">Buddies</a></li>
+        <li><a href="#">Boards</a></li>
+        <li><a href="#">My page</a></li>
+      </ul>
+    </nav>
+    <p class="whoami">
+      <span>Signed on: <b>QuietHarbor</b></span>
+      <button type="button" class="btn btn-small">Sign off</button>
+    </p>
+  </header>
+
+  <main class="screen screen-chat">
+    <h1 class="sr-only">Chat</h1>
+
+    <nav class="pane a-rooms" aria-labelledby="rooms-h">
+      <h2 class="pane-h" id="rooms-h">Rooms</h2>
+      <div class="pane-tools only-narrow">
+        <button type="button" class="btn btn-small" data-collapse="rooms-body" data-narrow-closed aria-expanded="true">Hide list</button>
+      </div>
+      <div class="scroll" id="rooms-body">
+        <div class="btn-row">
+          <button type="button" class="btn">Make a room</button>
+          <button type="button" class="btn">Any open room</button>
+        </div>
+        <h3 class="list-title" id="house-rooms">House rooms</h3>
+        <ul class="rows" aria-labelledby="house-rooms">
+            <li><a href="#" aria-current="page"><span class="cur" aria-hidden="true"></span><span class="nm">The Lobby <span class="sr-only">(you are here)</span></span><span class="meter n12" aria-hidden="true"></span> <span class="num">12<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+            <li><a href="#"><span class="cur" aria-hidden="true"></span><span class="nm">Night Owls <span class="flag">full</span></span><span class="meter n23" aria-hidden="true"></span> <span class="num">23<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+            <li><a href="#"><span class="cur" aria-hidden="true"></span><span class="nm">Books</span><span class="meter n7" aria-hidden="true"></span> <span class="num">7<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+            <li><a href="#"><span class="cur" aria-hidden="true"></span><span class="nm">Cooking</span><span class="meter n9" aria-hidden="true"></span> <span class="num">9<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+            <li><a href="#"><span class="cur" aria-hidden="true"></span><span class="nm">Gardening</span><span class="meter n4" aria-hidden="true"></span> <span class="num">4<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+            <li><a href="#"><span class="cur" aria-hidden="true"></span><span class="nm">Music</span><span class="meter n15" aria-hidden="true"></span> <span class="num">15<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+            <li><a href="#"><span class="cur" aria-hidden="true"></span><span class="nm">Travel Stories</span><span class="meter n2" aria-hidden="true"></span> <span class="num">2<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+        </ul>
+        <h3 class="list-title" id="member-rooms">Made by members</h3>
+        <ul class="rows" aria-labelledby="member-rooms">
+            <li><a href="#"><span class="cur" aria-hidden="true"></span><span class="nm">Crossword Corner</span><span class="meter n5" aria-hidden="true"></span> <span class="num">5<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+            <li><a href="#"><span class="cur" aria-hidden="true"></span><span class="nm">Learning Guitar</span><span class="meter n3" aria-hidden="true"></span> <span class="num">3<span aria-hidden="true">/</span><span class="sr-only"> of </span>23</span></a></li>
+        </ul>
+        <p class="hint" style="margin-top:0.5rem">Each room holds 23 people. A room made by a member closes when the last person leaves.</p>
+      </div>
+    </nav>
+
+    <section class="pane a-room" aria-labelledby="room-h">
+      <h2 class="pane-h" id="room-h">The Lobby</h2>
+      <div class="pane-tools">
+        <span>12/23</span>
+        <button type="button" class="btn btn-small">Leave room</button>
+      </div>
+      <p class="topic"><b>Topic:</b> Say hello. Everyone starts here.</p>
+      <div class="log" id="room-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Chat in The Lobby" tabindex="0">
+          <p class="sys"><time>21:38</time> <span class="who" aria-hidden="true">***</span> <span class="txt">You are now in The Lobby. 11 other people are here.</span></p>
+          <p><time>21:38</time> <span class="who">MapleStreet<span class="sr-only">:</span></span> <span class="txt">morning all. the kettle is on, so to speak</span></p>
+          <p><time>21:39</time> <span class="who">SlowTrain<span class="sr-only">:</span></span> <span class="txt">is it morning? it is nearly midnight here</span></p>
+          <p><time>21:39</time> <span class="who">PaperLantern<span class="sr-only">:</span></span> <span class="txt">it is always morning for somebody in this room</span></p>
+          <p class="sys"><time>21:40</time> <span class="who" aria-hidden="true">***</span> <span class="txt">BlueKettle has entered the room.</span></p>
+          <p><time>21:40</time> <span class="who">BlueKettle<span class="sr-only">:</span></span> <span class="txt">hello hello</span></p>
+          <p class="me"><time>21:40</time> <span class="who">QuietHarbor<span class="sr-only">:</span></span> <span class="txt">hi BlueKettle, welcome back</span></p>
+          <p><time>21:41</time> <span class="who">Larkspur<span class="sr-only">:</span></span> <span class="txt">has anyone tried the bread recipe someone posted in Cooking?</span></p>
+          <p><time>21:41</time> <span class="who">TinCanTelephone<span class="sr-only">:</span></span> <span class="txt">I did. It came out flat but it tasted fine</span></p>
+          <p><time>21:42</time> <span class="who">Larkspur<span class="sr-only">:</span></span> <span class="txt">flat bread is still bread</span></p>
+          <p class="sys"><time>21:42</time> <span class="who" aria-hidden="true">***</span> <span class="txt">OldRadio has left the room.</span></p>
+          <p><time>21:43</time> <span class="who">RiverStone<span class="sr-only">:</span></span> <span class="txt">what is everyone reading this week?</span></p>
+          <p class="me"><time>21:43</time> <span class="who">QuietHarbor<span class="sr-only">:</span></span> <span class="txt">a book about lighthouses. slow, but I like it</span></p>
+          <p class="sys"><time>21:44</time> <span class="who" aria-hidden="true">***</span> <span class="txt">NorthWindow has entered the room.</span></p>
+          <p><time>21:44</time> <span class="who">NorthWindow<span class="sr-only">:</span></span> <span class="txt">evening everyone</span></p>
+      </div>
+      <form class="say" data-say="room-log">
+        <div class="field">
+          <label for="say-input">Say something to the room</label>
+          <input type="text" id="say-input" maxlength="300" autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-main">Send</button>
+      </form>
+    </section>
+
+    <section class="pane a-people" aria-labelledby="people-h">
+      <h2 class="pane-h" id="people-h">Here <span class="sr-only">in The Lobby</span></h2>
+      <div class="pane-tools">
+        <span>12</span>
+        <button type="button" class="btn btn-small only-narrow" data-collapse="people-body" data-narrow-closed aria-expanded="true">Hide list</button>
+      </div>
+      <div class="scroll" id="people-body">
+        <ul class="rows people">
+          <li><span class="row"><span class="nm you">QuietHarbor</span> <span class="flag">you</span></span></li>
+            <li><button type="button" class="row" data-acts="acts-1" aria-expanded="false"><span class="nm">BlueKettle</span></button>
+              <div class="acts" id="acts-1" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-2" aria-expanded="false"><span class="nm">Larkspur</span></button>
+              <div class="acts" id="acts-2" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-3" aria-expanded="true"><span class="nm">MapleStreet <span class="flag">host</span></span></button>
+              <div class="acts" id="acts-3"><button type="button" class="btn btn-small" data-open-im>Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-4" aria-expanded="false"><span class="nm">Marigold_7</span></button>
+              <div class="acts" id="acts-4" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-5" aria-expanded="false"><span class="nm">NorthWindow</span></button>
+              <div class="acts" id="acts-5" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-6" aria-expanded="false"><span class="nm">PaperLantern</span></button>
+              <div class="acts" id="acts-6" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-7" aria-expanded="false"><span class="nm">RiverStone</span></button>
+              <div class="acts" id="acts-7" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-8" aria-expanded="false"><span class="nm">SlowTrain</span></button>
+              <div class="acts" id="acts-8" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-9" aria-expanded="false"><span class="nm">TinCanTelephone</span></button>
+              <div class="acts" id="acts-9" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-10" aria-expanded="false"><span class="nm">TwoLeftFeet</span></button>
+              <div class="acts" id="acts-10" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+            <li><button type="button" class="row" data-acts="acts-11" aria-expanded="false"><span class="nm">WindowSeat</span></button>
+              <div class="acts" id="acts-11" hidden><button type="button" class="btn btn-small">Message</button><button type="button" class="btn btn-small">Ignore</button><button type="button" class="btn btn-small">Report</button></div></li>
+        </ul>
+        <p class="hint">Choose a name to message, ignore or report that person.</p>
+      </div>
+    </section>
+
+    <section class="pane a-im" id="im" aria-labelledby="im-h">
+      <h2 class="pane-h" id="im-h"><span class="sr-narrow">Instant message<span aria-hidden="true">:</span> <span class="sr-only">with </span></span>MapleStreet</h2>
+      <div class="pane-tools">
+        <span class="st st-on">on</span>
+        <button type="button" class="btn btn-small" data-close-im>Close</button>
+      </div>
+      <div class="log log-small" id="im-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Instant messages with MapleStreet" tabindex="0">
+          <p><time>21:36</time> <span class="who">MapleStreet<span class="sr-only">:</span></span> <span class="txt">are you coming to the Books room on Thursday?</span></p>
+          <p class="me"><time>21:37</time> <span class="who">QuietHarbor<span class="sr-only">:</span></span> <span class="txt">yes, if I finish the chapter in time</span></p>
+          <p><time>21:37</time> <span class="who">MapleStreet<span class="sr-only">:</span></span> <span class="txt">nobody ever finishes the chapter. come anyway</span></p>
+          <p class="me"><time>21:38</time> <span class="who">QuietHarbor<span class="sr-only">:</span></span> <span class="txt">deal</span></p>
+      </div>
+      <form class="say" data-say="im-log">
+        <div class="field">
+          <label for="im-input">Message to MapleStreet</label>
+          <input type="text" id="im-input" maxlength="300" autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-main">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><b>Tab</b> moves between panes</p>
+    <p><b>Enter</b> sends</p>
+    <p>Rooms hold 23 people</p>
+  </footer>
+
+  <script>
+  // Sample only: enough script to show the states. Nothing is sent anywhere.
+  (function () {
+    var narrow = window.matchMedia('(max-width: 45.99em)');
+    function setOpen(btn, open) {
+      document.getElementById(btn.dataset.collapse || btn.dataset.acts).hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (btn.dataset.collapse) btn.textContent = open ? 'Hide list' : 'Show list';
+    }
+    document.querySelectorAll('[data-collapse], [data-acts]').forEach(function (btn) {
+      if (btn.hasAttribute('data-narrow-closed') && narrow.matches) setOpen(btn, false);
+      btn.addEventListener('click', function () { setOpen(btn, btn.getAttribute('aria-expanded') !== 'true'); });
+    });
+    narrow.addEventListener('change', function () {
+      if (!narrow.matches) document.querySelectorAll('[data-collapse]').forEach(function (b) { setOpen(b, true); });
+    });
+    function scrollEnd(log) { log.scrollTop = log.scrollHeight; }
+    document.querySelectorAll('[role="log"]').forEach(scrollEnd);
+    document.querySelectorAll('form[data-say]').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = form.querySelector('input'), text = input.value.trim();
+        if (!text) return;
+        var log = document.getElementById(form.dataset.say), p = document.createElement('p');
+        var t = document.createElement('time'), who = document.createElement('span'), now = new Date();
+        t.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        who.className = 'who'; who.textContent = 'QuietHarbor';
+        var txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = text;
+        p.className = 'me'; p.append(t, ' ', who, ' ', txt);   // member text is always added as text
+        log.append(p); input.value = ''; scrollEnd(log);
+      });
+    });
+    var im = document.getElementById('im'), opener = document.querySelector('[data-open-im]');
+    document.querySelector('[data-close-im]').addEventListener('click', function () { im.hidden = true; opener.focus(); });
+    opener.addEventListener('click', function () { im.hidden = false; document.getElementById('im-input').focus(); });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- "Lobby23" is the site name from the owner's settings file. Every place it appears is marked data-setting="siteName". -->
+  <title>Buddies · Lobby23</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#buddy-list">Skip to the buddy list</a>
+
+  <header class="masthead">
+    <p class="nameplate"><a href="chat.html" data-setting="siteName">Lobby23</a></p>
+    <nav class="places" aria-label="Site">
+      <ul>
+        <li><a href="chat.html">Chat</a></li>
+        <li><a href="buddies.html" aria-current="page">Buddies</a></li>
+        <li><a href="#">Boards</a></li>
+        <li><a href="#">My page</a></li>
+      </ul>
+    </nav>
+    <p class="whoami">
+      <span>Signed on as <b>QuietHarbor</b></span>
+      <button type="button" class="btn btn-small">Sign off</button>
+    </p>
+  </header>
+
+  <main class="stage stage-buddies">
+    <h1 class="sr-only">Buddies</h1>
+
+    <section class="win" aria-labelledby="list-h">
+      <div class="win-head">
+        <h2 class="win-tab" id="list-h">Buddy list</h2>
+        <div class="win-tools"><span>5 of 11 here now</span></div>
+      </div>
+      <div class="win-body" id="buddy-list" tabindex="-1">
+        <details class="group" open>
+          <summary>Friends <span class="num">3 of 5</span></summary>
+          <ul class="buddies" id="group-friends">
+            <li><button type="button" class="row"><span class="mark mark-on" aria-hidden="true"></span> <span class="name">MapleStreet</span> <span class="state state-on">online</span></button></li>
+            <li><button type="button" class="row"><span class="mark mark-on" aria-hidden="true"></span> <span class="name">PaperLantern</span> <span class="state state-on">online</span></button></li>
+            <li><button type="button" class="row"><span class="mark mark-away" aria-hidden="true"></span> <span class="name">SlowTrain</span> <span class="state state-away">away 12 min</span></button>
+              <p class="note"><span class="sr-only">Away message: </span>Walking the dog. Back in twenty minutes.</p></li>
+            <li class="off"><button type="button" class="row"><span class="mark mark-off" aria-hidden="true"></span> <span class="name">OldRadio</span> <span class="state state-off">offline</span></button></li>
+            <li class="off"><button type="button" class="row"><span class="mark mark-off" aria-hidden="true"></span> <span class="name">WindowSeat</span> <span class="state state-off">offline</span></button></li>
+          </ul>
+        </details>
+        <details class="group" open>
+          <summary>Book group <span class="num">2 of 3</span></summary>
+          <ul class="buddies">
+            <li><button type="button" class="row"><span class="mark mark-on" aria-hidden="true"></span> <span class="name">RiverStone</span> <span class="state state-on">online</span></button></li>
+            <li><button type="button" class="row"><span class="mark mark-away" aria-hidden="true"></span> <span class="name">Larkspur</span> <span class="state state-away">away 3 min</span></button>
+              <p class="note"><span class="sr-only">Away message: </span>Making tea. Leave a message and I will read it.</p></li>
+            <li class="off"><button type="button" class="row"><span class="mark mark-off" aria-hidden="true"></span> <span class="name">TwoLeftFeet</span> <span class="state state-off">offline</span></button></li>
+          </ul>
+        </details>
+        <details class="group">
+          <summary>Family <span class="num">0 of 3</span></summary>
+          <ul class="buddies">
+            <li class="off"><button type="button" class="row"><span class="mark mark-off" aria-hidden="true"></span> <span class="name">Marigold_7</span> <span class="state state-off">offline</span></button></li>
+            <li class="off"><button type="button" class="row"><span class="mark mark-off" aria-hidden="true"></span> <span class="name">TinCanTelephone</span> <span class="state state-off">offline</span></button></li>
+            <li class="off"><button type="button" class="row"><span class="mark mark-off" aria-hidden="true"></span> <span class="name">NorthWindow</span> <span class="state state-off">offline</span></button></li>
+          </ul>
+        </details>
+        <p class="hint">Choose a buddy to send an instant message. Offline buddies cannot be messaged.</p>
+      </div>
+    </section>
+
+    <div class="forms">
+      <section class="win" aria-labelledby="me-h">
+        <div class="win-head"><h2 class="win-tab" id="me-h">Your status</h2></div>
+        <form class="win-body" id="status-form">
+          <div class="field">
+            <label for="my-state">Show me as</label>
+            <select id="my-state">
+              <option value="on">Online</option>
+              <option value="away" selected>Away</option>
+            </select>
+          </div>
+          <div class="field" id="away-field">
+            <label for="away-text">Away message</label>
+            <textarea id="away-text" maxlength="200" aria-describedby="away-hint">Gone to water the plants. Back soon.</textarea>
+            <p class="hint" id="away-hint">Buddies see this beside your name. 200 characters at most.</p>
+          </div>
+          <div class="btn-row"><button type="submit" class="btn btn-main">Save status</button></div>
+          <p class="status-line" role="status" id="status-out"><span class="mark mark-away" aria-hidden="true" style="display:inline-block;vertical-align:-0.05em"></span> You are shown as away.</p>
+        </form>
+      </section>
+
+      <section class="win" aria-labelledby="add-h">
+        <div class="win-head"><h2 class="win-tab" id="add-h">Add a buddy</h2></div>
+        <form class="win-body" id="add-form">
+          <div class="field">
+            <label for="add-name">Screen name</label>
+            <input type="text" id="add-name" maxlength="20" autocomplete="off" required aria-describedby="add-hint">
+            <p class="hint" id="add-hint">Type it exactly as it appears in a room.</p>
+          </div>
+          <div class="field">
+            <label for="add-group">Put them in</label>
+            <select id="add-group"><option>Friends</option><option>Book group</option><option>Family</option><option>A new group…</option></select>
+          </div>
+          <div class="btn-row"><button type="submit" class="btn btn-main">Add buddy</button></div>
+          <p class="status-line" role="status" id="add-out" hidden></p>
+        </form>
+      </section>
+
+      <section class="win" aria-labelledby="sound-h">
+        <div class="win-head"><h2 class="win-tab" id="sound-h">Door sounds</h2></div>
+        <div class="win-body">
+          <div class="sound-row">
+            <label class="check"><input type="checkbox" checked> Play a sound when a buddy signs on</label>
+            <button type="button" class="btn btn-small" data-tone="on" aria-label="Hear the sign-on sound">Hear it</button>
+          </div>
+          <div class="sound-row">
+            <label class="check"><input type="checkbox" checked> Play a sound when a buddy signs off</label>
+            <button type="button" class="btn btn-small" data-tone="off" aria-label="Hear the sign-off sound">Hear it</button>
+          </div>
+          <div class="sound-row">
+            <label class="check"><input type="checkbox"> Play a sound for each new instant message</label>
+            <button type="button" class="btn btn-small" data-tone="im" aria-label="Hear the instant message sound">Hear it</button>
+          </div>
+          <p class="hint">Sounds only play while this site is open in your browser.</p>
+        </div>
+      </section>
+
+      <section class="win" aria-labelledby="door-h">
+        <div class="win-head"><h2 class="win-tab" id="door-h">Comings and goings</h2></div>
+        <div class="win-body">
+          <div class="log log-small" role="log" aria-live="polite" aria-label="Buddies signing on and off" tabindex="0">
+            <p class="sys"><time>9:12</time> RiverStone signed on.</p>
+            <p class="sys"><time>9:20</time> OldRadio signed off.</p>
+            <p class="sys"><time>9:31</time> SlowTrain went away.</p>
+            <p class="sys"><time>9:36</time> MapleStreet signed on.</p>
+            <p class="sys"><time>9:40</time> Larkspur went away.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+  // Sample only: enough script to show the states. Nothing is sent anywhere.
+  (function () {
+    var state = document.getElementById('my-state'), awayField = document.getElementById('away-field');
+    function showAway() { awayField.hidden = state.value !== 'away'; }
+    state.addEventListener('change', showAway); showAway();
+    document.getElementById('status-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var away = state.value === 'away', out = document.getElementById('status-out');
+      out.firstElementChild.className = 'mark ' + (away ? 'mark-away' : 'mark-on');
+      out.lastChild.textContent = away ? ' You are shown as away.' : ' You are shown as online.';
+    });
+    document.getElementById('add-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = document.getElementById('add-name'), name = input.value.trim(), out = document.getElementById('add-out');
+      if (!name) return;
+      var li = document.createElement('li'); li.className = 'off';
+      li.innerHTML = '<button type="button" class="row"><span class="mark mark-off" aria-hidden="true"></span> <span class="name"></span> <span class="state state-off">offline</span></button>';
+      li.querySelector('.name').textContent = name;      // member text is always added as text
+      document.getElementById('group-friends').append(li);
+      out.hidden = false; out.textContent = name + ' was added to Friends.'; input.value = '';
+    });
+    // Original tones made in the browser. Nothing is downloaded.
+    var ctx;
+    function strike(freq, at, len, vol) {
+      [1, 2.76].forEach(function (ratio, i) {          // a struck-bar tone: one main note and one quiet overtone
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq * ratio;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(vol / (i ? 5 : 1), at + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + len / (i ? 3 : 1));
+        o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + len + 0.05);
+      });
+    }
+    var tunes = {
+      on:  [[392.00, 0, 0.5], [587.33, 0.13, 0.7]],     // two taps going up
+      off: [[523.25, 0, 0.4], [349.23, 0.15, 0.8]],     // two taps going down
+      im:  [[783.99, 0, 0.35]]                          // one light tap
+    };
+    document.querySelectorAll('[data-tone]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        tunes[btn.dataset.tone].forEach(function (n) { strike(n[0], ctx.currentTime + n[1], n[2], 0.2); });
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

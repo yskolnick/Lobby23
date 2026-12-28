@@ -4,9 +4,11 @@ Updated: 2026-12-28. A new session can continue from this file and `docs/build/B
 
 ## Where we are
 
-- **Phase:** B (plan). GATE 1 passed on 2026-12-28; answers are in `docs/build/DECISIONS-GATE1.md`.
-- **In progress:** Better Auth trial (throwaway, outside the repo); architect writing PLAN.md, decision records, DATA.md, THREATS.md and LOOK.md.
-- **Next:** spec-checker attacks the Phase B documents, fixes, then GATE 2 (one-page plan, two looks, changes from the prompt). Wait for the owner.
+- **Phase:** B (plan). GATE 1 passed on 2026-12-28; answers are in `docs/build/DECISIONS-GATE1.md`, including a later change: **no hand-written sign-in protocol code; the site owner picks a sign-in provider.**
+- **Drafted:** PLAN.md, DATA.md, THREATS.md, decision records 0001 to 0013, LOOK.md with two working samples (`docs/build/look/`).
+- **Spec check found 16 serious, 23 moderate, 14 minor problems** (`docs/build/reviews/phase-b-spec-check.md`). The plan is not ready for Gate 2 until the architect revises it.
+- **In progress:** scout on Neon Auth and standard-provider sign-in (`research/provider-sign-in.md`). Then the architect revises every Phase B document against: the spec check, `research/cloudflare-facts-2.md`, the provider research and the owner's ruling. Then the spec-checker checks the serious findings again.
+- **Next:** GATE 2 (one-page plan, two looks, changes from the prompt). Wait for the owner.
 - **Branch:** `build/phase-a` (docs and agent definitions only; no feature code).
 
 ## Done

@@ -22,3 +22,14 @@ Made by the owner on 2026-12-28. The architect turns each into a decision record
 - Instant messages are now stored for a short time. That is private text, so THREATS.md must cover who can read it (nobody, except as part of a report) and the delete-account test must cover it.
 - "Sign in with Google" sites shut out people without a Google account; the setup guide must say so. Google accepting a `workers.dev` address as an authorised domain is not confirmed.
 - Passkeys tie members to the site's address. The setup guide must tell owners to choose the address before launch.
+
+## Changed after the Better Auth trial (same day)
+
+The trial said not to use Better Auth (it stores session tokens unhashed; report in `research/better-auth-trial.md`). The first fallback was our own sign-in code on Web Crypto. **The owner rejected that: Lobby23 must not hand-write sign-in protocol code.** The owner's ruling: let each site owner choose a sign-in service ("let them choose, or use Neon Auth etc.").
+
+So rows 1, 1a and 1b above are replaced by this:
+
+- Each site owner picks a sign-in provider in settings. Lobby23 accepts any standard OpenID Connect provider and checks it with a well-reviewed library, not with our own checks. Tested presets for a few providers (research in `research/provider-sign-in.md` decides which).
+- The provider proves the email. Lobby23 no longer sends sign-in email itself, so the Resend emailed-link path is dropped unless research shows a reviewed library covers it.
+- Passkeys: offered through the provider where it has them, or through a reviewed passkey library; never through our own verifier. To be confirmed at Gate 2.
+- Lobby23 still issues its own session after sign-in (a random token from the platform, stored as a hash).

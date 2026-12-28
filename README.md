@@ -1,6 +1,6 @@
 # Jschmooze
 
-Anonymous drop-in chat rooms, old-school AOL style.
+Anonymous drop-in chat rooms for anyone, old-school AOL style.
 
 - **Anonymous** — everyone gets a random screen name (like `FunkyWaffle209`); no sign-up. Click your name to change it.
 - **Random topics** — a set of always-on rooms, plus a 🎲 *Random Room* button.

@@ -163,7 +163,7 @@
     state.roomId = null;
     state.host = false;
     el.messages.replaceChildren();
-    el.chatTitle.textContent = 'Pick a room to start schmoozing';
+    el.chatTitle.textContent = 'Pick a room to start chatting';
     el.topic.textContent = "Rooms are anonymous. Nothing is saved — when you leave, it's gone.";
     el.leave.hidden = true;
     el.input.disabled = true;

@@ -4,16 +4,16 @@ Updated: 2026-12-28. A new session can continue from this file and `docs/build/B
 
 ## Where we are
 
-- **Phase:** A (understand and decide). Steps 1 to 3 done.
-- **Waiting on:** GATE 1. The owner must answer the decisions listed below.
+- **Phase:** B (plan). GATE 1 passed on 2026-12-28; answers are in `docs/build/DECISIONS-GATE1.md`.
+- **In progress:** Better Auth trial (throwaway, outside the repo); architect writing PLAN.md, decision records, DATA.md, THREATS.md and LOOK.md.
+- **Next:** spec-checker attacks the Phase B documents, fixes, then GATE 2 (one-page plan, two looks, changes from the prompt). Wait for the owner.
 - **Branch:** `build/phase-a` (docs and agent definitions only; no feature code).
-- **Next step after Gate 1:** Phase B. The architect writes PLAN.md, decision records, DATA.md, THREATS.md and LOOK.md; the spec-checker attacks them; then GATE 2.
 
 ## Done
 
 - Read README, `docs/`, `src/`, `public/`, `test/`.
 - `npm ci && npm test`: 11 of 11 pass, about 3 seconds (measured, 2026-12-28, wrangler 4.147.0, Node 22).
-- Four scout reports saved in `docs/build/research/`: `cloudflare-limits.md`, `sign-in.md`, `email-services.md`, `testing.md`, plus `passkey-probe.js` (scratch test Worker that verified a passkey sign-in; not production code).
+- Four scout reports saved in `docs/build/research/`: `cloudflare-limits.md`, `sign-in.md`, `email-services.md`, `testing.md`, `hosted-sign-in.md`, plus `passkey-probe.js` (scratch test Worker that verified a passkey sign-in; not production code).
 - Rules saved in `docs/build/BUILD_RULES.md`. Nine agents defined in `.claude/agents/`.
 
 ## Shortcuts and limits so far (rule 1)
@@ -58,17 +58,10 @@ Updated: 2026-12-28. A new session can continue from this file and `docs/build/B
 - Whether the Rate Limiting binding is on the free plan. Sign-in limits will be enforced in the Durable Object.
 - Brevo without a domain; passkeys in Safari, Firefox and on hardware keys.
 
-## Open questions for the owner (GATE 1)
+## Open questions for the owner
 
-1. How do people sign in?
-2. Can an owner run a site without email?
-3. What evidence goes with a chat report?
-4. Who can join by default?
-5. Adults only?
-6. How long are reports, logs and deleted accounts kept?
-7. Public demo?
-8. May we do one test deploy to a free Cloudflare account to measure real processor time? (Needs the owner; rule 11.)
+None right now. The next ones come at GATE 2.
 
 ## Blocked
 
-Nothing is blocked except by Gate 1.
+Nothing.
